@@ -127,7 +127,7 @@ ADULT_EVENTS = (
         max_age=80,
         faction_id="merchant",
         choices=(
-            EventChoice("Defend the drivers.", body=2, affinity=8),
+            EventChoice("Defend the drivers.", body=2, affinity=8, encounter_id="caravan_bandits"),
             EventChoice("Offer the bandits a share and keep the road.", qi=1, affinity=-6),
         ),
     ),
@@ -151,8 +151,8 @@ ADULT_EVENTS = (
         max_age=80,
         faction_id="sect",
         choices=(
-            EventChoice("Spar until the lesson is learned.", body=1, affinity=6),
-            EventChoice("Cripple him so the hall remembers.", body=2, affinity=-12),
+            EventChoice("Spar until the lesson is learned.", body=1, affinity=6, encounter_id="sword_rival"),
+            EventChoice("Cripple him so the hall remembers.", body=2, affinity=-12, encounter_id="sword_rival"),
         ),
     ),
     LifeEvent(
@@ -163,7 +163,7 @@ ADULT_EVENTS = (
         max_age=80,
         subfaction_id="azure_cloud",
         choices=(
-            EventChoice("Hunt what the edict names.", qi=2, affinity=8),
+            EventChoice("Hunt what the edict names.", qi=2, affinity=8, encounter_id="azure_demon"),
             EventChoice("Let it go, and take the technique it offers.", qi=2, affinity=-10),
         ),
     ),
@@ -199,8 +199,8 @@ ADULT_EVENTS = (
         max_age=80,
         subfaction_id="white_marsh",
         choices=(
-            EventChoice("Drive it off without killing it.", sense=2, affinity=8),
-            EventChoice("Kill it and sell the core.", qi=2, affinity=-8),
+            EventChoice("Drive it off without killing it.", sense=2, affinity=8, encounter_id="marsh_beast"),
+            EventChoice("Kill it and sell the core.", qi=2, affinity=-8, encounter_id="marsh_beast"),
         ),
     ),
     LifeEvent(
@@ -213,7 +213,7 @@ ADULT_EVENTS = (
         hostility_scope="own",
         choices=(
             EventChoice("Accept the punishment and leave.", sense=1, affinity=12, join_faction="civilian"),
-            EventChoice("Kill the messenger and stay.", body=2, affinity=-8),
+            EventChoice("Kill the messenger and stay.", body=2, affinity=-8, encounter_id="messenger"),
         ),
     ),
     LifeEvent(
@@ -227,7 +227,7 @@ ADULT_EVENTS = (
         choices=(
             EventChoice("Leave before they strike.", sense=1, affinity=4, join_faction="civilian"),
             EventChoice("Do the cruel thing they ask.", qi=1, affinity=-15),
-            EventChoice("Stand, and fight your own.", body=2, affinity=6),
+            EventChoice("Stand, and fight your own.", body=2, affinity=6, encounter_id="own_people"),
         ),
     ),
     LifeEvent(
@@ -240,7 +240,7 @@ ADULT_EVENTS = (
         hostility_scope="other",
         choices=(
             EventChoice("Hide, and do not answer the door.", sense=2),
-            EventChoice("Fight them in the street.", body=2, health=-1, affinity=-4),
+            EventChoice("Fight them in the street.", body=2, health=-1, affinity=-4, encounter_id="righteous_blades"),
             EventChoice("Return what you took and repent.", qi=1, affinity=14),
         ),
     ),
@@ -255,7 +255,7 @@ ADULT_EVENTS = (
         choices=(
             EventChoice("Refuse their road.", sense=1, affinity=6),
             EventChoice("Take the coin and look away.", qi=2, affinity=-12),
-            EventChoice("Break the convoy.", body=2, affinity=4),
+            EventChoice("Break the convoy.", body=2, affinity=4, encounter_id="salt_convoy"),
         ),
     ),
     LifeEvent(

@@ -1,4 +1,4 @@
-"""Terminal loop: birth, the perk draft, the years through age 20, and the save."""
+"""Terminal loop: birth, the drafts, the years, and the save."""
 
 from __future__ import annotations
 
@@ -7,6 +7,7 @@ import json
 import random
 from pathlib import Path
 
+from wuxia_life.attacks import attacks_for
 from wuxia_life.combat import combat_profile, describe_weights, format_profile
 from wuxia_life.content import (
     ART_AGE,
@@ -42,6 +43,7 @@ from wuxia_life.events import (
     pick_year_event,
     visible_choices,
 )
+from wuxia_life.fight import ENCOUNTERS, build_encounter, run_fight
 from wuxia_life.model import Character, GameState, Gains
 from wuxia_life.save import SAVE_PATH, load_game, save_game
 
@@ -178,6 +180,8 @@ def _draft_art(state: GameState) -> bool:
         print(f"   {art.summary}")
         print(f"   Each year: {describe_gains(gains)}")
         print(f"   Combat: {describe_weights(art.weights)}")
+        attack_names = ", ".join(attack.name for attack in attacks_for(art.id))
+        print(f"   Attacks: {attack_names}")
         for note in synergy_notes(character, art_id):
             print(f"   {note}")
         print()
@@ -206,6 +210,7 @@ def _play_year(state: GameState) -> bool:
     print()
 
     chosen = None
+    fight = None
     if event is not None:
         art_name = ARTS[character.art_id].name if character.art_id else "your art"
         choices = visible_choices(event, character)
@@ -214,12 +219,16 @@ def _play_year(state: GameState) -> bool:
         print()
         for index, choice in enumerate(choices, start=1):
             preview = choice_gains(character, choice)
-            print(f"{index}. {choice_text(choice)} ({describe_gains(preview)})")
+            print(f"{index}. {choice_text(choice)} ({_choice_preview(choice, preview)})")
         print()
         picked = _choose("Choose: ", len(choices))
         if picked is None:
             return False
         chosen = choices[picked]
+        if chosen.encounter_id:
+            fight = _resolve_fight(character, chosen.encounter_id)
+            if fight is None:
+                return False
         if _needs_subfaction(chosen):
             _offer_subfactions(state, chosen)
             if not _choose_subfaction(state):
@@ -227,17 +236,16 @@ def _play_year(state: GameState) -> bool:
         elif chosen.join_faction:
             _announce_faction(character, chosen.join_faction, chosen.join_subfaction)
 
-    return _complete_year(state, event, chosen)
+    return _complete_year(state, event, chosen, fight)
 
 
-def _complete_year(state: GameState, event, chosen) -> bool:
+def _complete_year(state: GameState, event, chosen, fight: str | None = None) -> bool:
     character = state.character
     one_time = Gains()
     event_line = ""
     faction_line = ""
     if chosen is not None:
-        one_time = choice_gains(character, chosen)
-        event_line = choice_text(chosen)
+        one_time, event_line = _choice_outcome(character, chosen, fight)
         if chosen.join_faction:
             faction_line = format_faction(character)
         if event.id not in character.seen_event_ids:
@@ -250,7 +258,10 @@ def _complete_year(state: GameState, event, chosen) -> bool:
         print(scene)
     print(f"Tempering this year: {describe_gains(yearly)}")
     if event_line:
-        print(f"The moment itself: {describe_gains(one_time)}")
+        if fight == "lost":
+            print("The moment itself: your side is defeated, so the reward is lost.")
+        else:
+            print(f"The moment itself: {describe_gains(one_time)}")
     if faction_line and chosen is not None and chosen.join_faction:
         print(f"Faction: {faction_line}")
 
@@ -367,8 +378,69 @@ def _print_status(character: Character) -> None:
         f"Sense {character.sense}   Alchemy {character.alchemy}"
     )
     print(f"Affinity {character.affinity:+d}, {affinity_label(character.affinity)}")
+    attack_names = ", ".join(attack.name for attack in attacks_for(character.art_id))
+    print(f"Attacks: {attack_names}")
     for line in format_profile(combat_profile(character)):
         print(line)
+
+
+def _choice_preview(choice, preview: Gains) -> str:
+    reward = describe_gains(preview)
+    if choice.encounter_id:
+        return f"a fight; if you win: {reward}"
+    return reward
+
+
+def _choice_outcome(character: Character, choice, fight: str | None) -> tuple[Gains, str]:
+    line = choice_text(choice)
+    if fight == "lost":
+        return Gains(), f"{line} Your side is defeated."
+    if fight == "won":
+        line = f"{line} Your side wins."
+    return choice_gains(character, choice), line
+
+
+def _resolve_fight(character: Character, encounter_id: str) -> str | None:
+    encounter = ENCOUNTERS[encounter_id]
+    fighters = build_encounter(encounter, character)
+    print()
+    result = run_fight(
+        fighters,
+        rng=random.Random(),
+        chooser=_player_decision,
+        intro=encounter.intro,
+    )
+    print()
+    if result is None:
+        return None
+    return "won" if result.player_won else "lost"
+
+
+def _player_decision(fighter, foes):
+    print(f"{fighter.name}'s turn.  HP {fighter.hp:.1f}")
+    if len(foes) == 1:
+        target = foes[0]
+        print(f"Against {target.name}.  HP {target.hp:.1f}")
+    else:
+        print("Who do you strike?")
+        for index, foe in enumerate(foes, start=1):
+            print(f"{index}. {foe.name}  HP {foe.hp:.1f}")
+        picked = _choose("Target: ", len(foes))
+        if picked is None:
+            return None
+        target = foes[picked]
+    print("Which attack?")
+    for index, attack in enumerate(fighter.attacks, start=1):
+        print(
+            f"{index}. {attack.name}  "
+            f"(physical {attack.physical:.2f}, spiritual {attack.spiritual:.2f}, "
+            f"accuracy {attack.accuracy:.2f})"
+        )
+    picked = _choose("Attack: ", len(fighter.attacks))
+    if picked is None:
+        return None
+    print()
+    return fighter.attacks[picked], target
 
 
 def _wait_next() -> bool:

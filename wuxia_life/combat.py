@@ -2,7 +2,8 @@
 
 The base ratios are the mortal default. A perk or cultivation art adds to
 those ratios, so the same Body is worth more physical attack on a body path
-than on a pure qi path. Higher initiative acts first.
+than on a pure qi path. Higher initiative acts first. A fight spends a
+separate pool of current HP that starts at max HP.
 """
 
 from dataclasses import dataclass

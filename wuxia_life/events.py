@@ -37,6 +37,8 @@ class EventChoice:
     affinity: int = 0
     min_affinity: int | None = None
     max_affinity: int | None = None
+    # When set, the choice is a fight. The gains apply only if your side wins.
+    encounter_id: str | None = None
 
 
 @dataclass(frozen=True)
@@ -407,13 +409,14 @@ EVENT_LIST = (
         min_age=13,
         max_age=16,
         choices=(
-            EventChoice("Fight.", body=2, health=-2),
+            EventChoice("Fight.", body=2, health=-2, encounter_id="road_bandits"),
             EventChoice("Slip into the millet and stay down.", sense=2),
             EventChoice(
                 "Break a staff across your forearm.",
                 body=3,
                 health=-1,
                 perk_id="bone_forging",
+                encounter_id="road_bandits",
             ),
             EventChoice(
                 "A pulse of qi startles them off the road.",
@@ -482,25 +485,28 @@ EVENT_LIST = (
         min_age=15,
         max_age=18,
         choices=(
-            EventChoice("Accept.", body=2, health=-1),
+            EventChoice("Accept.", body=2, health=-1, encounter_id="mill_boy"),
             EventChoice("Refuse, and leave him the story.", sense=1),
             EventChoice(
                 "Watch his shoulder and counter once.",
                 body=1,
                 sense=2,
                 perk_id="clear_mind",
+                encounter_id="mill_boy",
             ),
             EventChoice(
                 "Trade blows until he is the one who quits.",
                 body=3,
                 health=-1,
                 perk_id="bone_forging",
+                encounter_id="mill_boy",
             ),
             EventChoice(
                 "Answer with the Iron Bell stance.",
                 body=2,
                 sense=1,
                 subfaction_id="iron_bell",
+                encounter_id="mill_boy",
             ),
         ),
     ),
@@ -550,7 +556,7 @@ EVENT_LIST = (
         min_age=18,
         max_age=20,
         choices=(
-            EventChoice("Hunt with them.", body=2, health=-1),
+            EventChoice("Hunt with them.", body=2, health=-1, encounter_id="wolf_hunt"),
             EventChoice("Track it and do not close.", sense=2),
             EventChoice(
                 "Outlast it in the snow.",
@@ -563,12 +569,14 @@ EVENT_LIST = (
                 body=2,
                 qi=1,
                 perk_id="fate_thread",
+                encounter_id="wolf_hunt",
             ),
             EventChoice(
                 "Take the flank. The militia already knows your name.",
                 body=2,
                 sense=2,
                 faction_id="military",
+                encounter_id="wolf_hunt",
             ),
         ),
     ),

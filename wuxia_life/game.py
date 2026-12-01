@@ -7,6 +7,7 @@ import json
 import random
 from pathlib import Path
 
+from wuxia_life.combat import combat_profile, describe_weights, format_profile
 from wuxia_life.content import (
     ART_AGE,
     ARTS,
@@ -142,6 +143,7 @@ def _draft_perk(state: GameState) -> bool:
         if perk.lifespan:
             print(f"   Once: Lifespan +{perk.lifespan}")
         print(f"   Each year: {describe_gains(gains)}")
+        print(f"   Combat: {describe_weights(perk.weights)}")
         print()
     choice = _choose("Choose a perk: ", DRAFT_SIZE)
     if choice is None:
@@ -168,6 +170,7 @@ def _draft_art(state: GameState) -> bool:
         print(f"{index}. {art.name}  ({art.element})")
         print(f"   {art.summary}")
         print(f"   Each year: {describe_gains(gains)}")
+        print(f"   Combat: {describe_weights(art.weights)}")
         for note in synergy_notes(character, art_id):
             print(f"   {note}")
         print()
@@ -276,6 +279,8 @@ def _print_status(character: Character) -> None:
         f"Qi {character.qi}   Health {character.health}   Body {character.body}   "
         f"Sense {character.sense}   Alchemy {character.alchemy}"
     )
+    for line in format_profile(combat_profile(character)):
+        print(line)
 
 
 def _wait_next() -> bool:

@@ -1,4 +1,4 @@
-"""Perks, cultivation arts, and the handwritten events of a young life."""
+"""Perks, cultivation arts, and the quiet years between events."""
 
 from dataclasses import dataclass
 
@@ -42,26 +42,6 @@ class Art:
     body: int = 0
     sense: int = 0
     alchemy: int = 0
-
-
-@dataclass(frozen=True)
-class EventChoice:
-    label: str
-    qi: int = 0
-    health: int = 0
-    body: int = 0
-    sense: int = 0
-    alchemy: int = 0
-    # "art_best" grants +2 to the art's strongest stat.
-    bonus: str = ""
-
-
-@dataclass(frozen=True)
-class LifeEvent:
-    age: int
-    title: str
-    text: str
-    choices: tuple[EventChoice, ...]
 
 
 PERK_LIST = (
@@ -168,36 +148,6 @@ ART_LIST = (
     ),
 )
 
-EVENT_LIST = (
-    LifeEvent(
-        age=4,
-        title="The Herbalist's Basket",
-        text="A traveling herbalist lets you handle her basket of roots while she bargains.",
-        choices=(
-            EventChoice("Sort every root carefully.", alchemy=2),
-            EventChoice("Taste a bitter leaf she did not name.", health=-1, sense=2),
-        ),
-    ),
-    LifeEvent(
-        age=6,
-        title="The Iron Dummy",
-        text="Older children dare you to strike the iron dummy behind the militia yard.",
-        choices=(
-            EventChoice("Hit it until your arms shake.", health=-1, body=2),
-            EventChoice("Match your breath to the ringing.", qi=2, sense=1),
-        ),
-    ),
-    LifeEvent(
-        age=10,
-        title="Opening Cycle",
-        text="You attempt the opening cycle of {art}.",
-        choices=(
-            EventChoice("Force the qi through.", qi=3, health=-1),
-            EventChoice("Follow only what the art makes easy.", bonus="art_best"),
-        ),
-    ),
-)
-
 QUIET_BEFORE = {
     0: "You hold a stance until the morning mist burns off the fields.",
     1: "You copy the village breathing count until your legs go numb.",
@@ -215,7 +165,6 @@ QUIET_AFTER = (
 
 PERKS = {perk.id: perk for perk in PERK_LIST}
 ARTS = {art.id: art for art in ART_LIST}
-EVENTS = {event.age: event for event in EVENT_LIST}
 
 ART_AGE = 8
 BASE_LIFESPAN = 60

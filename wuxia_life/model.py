@@ -17,6 +17,7 @@ class Character:
     alchemy: int = 0
     lifespan: int = 60
     log: list[str] = field(default_factory=list)
+    seen_event_ids: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -25,6 +26,7 @@ class GameState:
     character: Character
     perk_offer: list[str] = field(default_factory=list)
     art_offer: list[str] = field(default_factory=list)
+    year_event_id: str | None = None
     version: int = 1
 
 

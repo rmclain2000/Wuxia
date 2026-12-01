@@ -9,27 +9,15 @@ from wuxia_life.save import load_game
 
 ROOT = Path(__file__).resolve().parents[1]
 
-CHILDHOOD = "\n".join(
-    [
-        "Qiu",
-        "1",
-        "",
-        "",
-        "",
-        "",
-        "1",
-        "",
-        "",
-        "2",
-        "",
-        "",
-        "1",
-        "",
-        "",
-        "1",
-        "q",
-    ]
-) + "\n"
+def _childhood_script() -> str:
+    lines = ["Qiu", "1", ""]
+    for _age in range(1, 8):
+        lines.extend(["1", ""])
+    lines.append("1")
+    lines.extend(["1", ""])
+    lines.extend(["1", ""])
+    lines.extend(["1", "q"])
+    return "\n".join(lines) + "\n"
 
 
 def _run(save_path: Path, script: str) -> subprocess.CompletedProcess[str]:
@@ -47,7 +35,7 @@ class PlaythroughTests(unittest.TestCase):
     def test_a_life_keeps_its_perk_and_art(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "life.json"
-            completed = _run(path, CHILDHOOD)
+            completed = _run(path, _childhood_script())
             self.assertEqual(completed.returncode, 0, completed.stdout + "\n" + completed.stderr)
             state = load_game(path)
 

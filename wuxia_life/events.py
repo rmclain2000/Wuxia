@@ -1,0 +1,507 @@
+"""Age-banded events for a life from one to twenty.
+
+Each year in that span draws one event from the matching band. A choice marked
+with a perk appears only when the life has that perk. An event whose ages are
+a single year, such as the opening cycle, always happens on that birthday.
+"""
+
+from __future__ import annotations
+
+import random
+from dataclasses import dataclass
+
+from wuxia_life.content import PERKS
+from wuxia_life.model import Character
+
+
+@dataclass(frozen=True)
+class EventChoice:
+    label: str
+    qi: int = 0
+    health: int = 0
+    body: int = 0
+    sense: int = 0
+    alchemy: int = 0
+    # "art_best" grants +2 to the art's strongest stat.
+    bonus: str = ""
+    perk_id: str | None = None
+
+
+@dataclass(frozen=True)
+class LifeEvent:
+    id: str
+    title: str
+    text: str
+    min_age: int
+    max_age: int
+    choices: tuple[EventChoice, ...]
+    requires_art: bool = False
+
+
+EVENT_LIST = (
+    # Infants, ages 1-2.
+    LifeEvent(
+        id="crib",
+        title="The Crib",
+        text="You roll in your sleep and the crib rail does not catch you.",
+        min_age=1,
+        max_age=2,
+        choices=(
+            EventChoice("Cry until someone lifts you.", health=-1, sense=1),
+            EventChoice("Go still and listen for footsteps.", sense=2),
+            EventChoice(
+                "Tuck your chin and take the fall.",
+                body=2,
+                perk_id="bone_forging",
+            ),
+        ),
+    ),
+    LifeEvent(
+        id="first_steps",
+        title="First Steps",
+        text="Your legs decide they are finished with crawling.",
+        min_age=1,
+        max_age=2,
+        choices=(
+            EventChoice("Stumble into the yard and fall often.", body=1, health=-1),
+            EventChoice("Sit and watch how the chickens walk.", sense=1, qi=1),
+            EventChoice(
+                "Keep toddling until the sun is gone.",
+                body=1,
+                health=1,
+                perk_id="long_pulse",
+            ),
+        ),
+    ),
+    LifeEvent(
+        id="fever_night",
+        title="Fever Night",
+        text="A fever lights the cottage. Someone presses a bitter cup to your mouth.",
+        min_age=1,
+        max_age=2,
+        choices=(
+            EventChoice("Let the fever burn itself out.", health=-2, qi=1),
+            EventChoice("Swallow the brew.", health=1, alchemy=1),
+            EventChoice(
+                "Push the spoiled brew away and chew a clean root.",
+                health=1,
+                alchemy=2,
+                perk_id="cauldron_sense",
+            ),
+            EventChoice(
+                "Breathe until the heat becomes qi.",
+                qi=2,
+                health=-1,
+                perk_id="spirit_well",
+            ),
+        ),
+    ),
+    # Children, ages 3-7.
+    LifeEvent(
+        id="lost_woods",
+        title="Lost in the Woods",
+        text="A game of hide-and-seek ends when the path behind you is gone.",
+        min_age=3,
+        max_age=7,
+        choices=(
+            EventChoice("Follow the creek downhill.", body=1, sense=1),
+            EventChoice("Climb a tree and wait to be found.", sense=2),
+            EventChoice(
+                "Recall the turn you missed and walk it backward.",
+                sense=3,
+                perk_id="clear_mind",
+            ),
+            EventChoice(
+                "A woodcutter was already looking for you.",
+                qi=1,
+                body=1,
+                perk_id="fate_thread",
+            ),
+        ),
+    ),
+    LifeEvent(
+        id="herbalist",
+        title="The Herbalist's Basket",
+        text="A traveling herbalist lets you handle her basket of roots while she bargains.",
+        min_age=4,
+        max_age=7,
+        choices=(
+            EventChoice("Sort every root carefully.", alchemy=2),
+            EventChoice("Taste a bitter leaf she did not name.", health=-1, sense=2),
+            EventChoice(
+                "Name the spoiled root before she does.",
+                alchemy=3,
+                perk_id="cauldron_sense",
+            ),
+        ),
+    ),
+    LifeEvent(
+        id="shrine_dog",
+        title="The Shrine Dog",
+        text="The dog at the village shrine stands up when you pass, and it is not wagging.",
+        min_age=3,
+        max_age=6,
+        choices=(
+            EventChoice("Offer the bun in your hand.", qi=1),
+            EventChoice("Back away without turning around.", sense=1, body=1),
+            EventChoice(
+                "Breathe until the dog sits.",
+                qi=2,
+                sense=1,
+                perk_id="spirit_well",
+            ),
+        ),
+    ),
+    LifeEvent(
+        id="bullies",
+        title="The Lane",
+        text="Older children block the lane and want your shoes.",
+        min_age=4,
+        max_age=7,
+        choices=(
+            EventChoice("Fight for them.", health=-1, body=2),
+            EventChoice("Leave the shoes and run.", sense=1),
+            EventChoice(
+                "Stand still. The blows do not bruise.",
+                body=2,
+                health=1,
+                perk_id="bone_forging",
+            ),
+            EventChoice(
+                "Turn it into a dare they are afraid to take.",
+                sense=2,
+                perk_id="clear_mind",
+            ),
+        ),
+    ),
+    LifeEvent(
+        id="iron_dummy",
+        title="The Iron Dummy",
+        text="Older children dare you to strike the iron dummy behind the militia yard.",
+        min_age=5,
+        max_age=8,
+        choices=(
+            EventChoice("Hit it until your arms shake.", health=-1, body=2),
+            EventChoice("Match your breath to the ringing.", qi=2, sense=1),
+            EventChoice(
+                "Strike with the bone, not the fist.",
+                body=3,
+                perk_id="bone_forging",
+            ),
+        ),
+    ),
+    LifeEvent(
+        id="market_coin",
+        title="The Market Coin",
+        text="A coin shines in the mud between the cabbage stalls. Nobody is looking down.",
+        min_age=5,
+        max_age=7,
+        choices=(
+            EventChoice("Return it to the stall keeper.", sense=2),
+            EventChoice("Buy a meat bun and eat it fast.", health=1),
+            EventChoice(
+                "The owner rewards you for bringing it back.",
+                qi=2,
+                alchemy=1,
+                perk_id="fate_thread",
+            ),
+        ),
+    ),
+    # Youth, ages 8-12. The art is chosen at the start of age 8.
+    LifeEvent(
+        id="opening_cycle",
+        title="Opening Cycle",
+        text="You attempt the opening cycle of {art}.",
+        min_age=10,
+        max_age=10,
+        requires_art=True,
+        choices=(
+            EventChoice("Force the qi through.", qi=3, health=-1),
+            EventChoice("Follow only what the art makes easy.", bonus="art_best"),
+            EventChoice(
+                "Read the difficult line until it opens.",
+                qi=1,
+                sense=2,
+                perk_id="clear_mind",
+            ),
+            EventChoice(
+                "Let the well under your ribs answer the cycle.",
+                qi=3,
+                perk_id="spirit_well",
+            ),
+        ),
+    ),
+    LifeEvent(
+        id="roof",
+        title="Night on the Roof",
+        text="You take {art} onto the tiles, where the village cannot see you fail.",
+        min_age=8,
+        max_age=12,
+        requires_art=True,
+        choices=(
+            EventChoice("Practice until the moon sets.", qi=2, health=-1),
+            EventChoice("Climb down and sleep.", health=1),
+            EventChoice(
+                "Hold a horse stance on the ridge.",
+                body=2,
+                qi=1,
+                perk_id="bone_forging",
+            ),
+        ),
+    ),
+    LifeEvent(
+        id="physician",
+        title="The Wandering Physician",
+        text="A physician sets her needles out on a cloth and does not tell you to leave.",
+        min_age=8,
+        max_age=12,
+        choices=(
+            EventChoice("Watch her hands and remember them.", alchemy=2, sense=1),
+            EventChoice("Offer your wrist to the needles.", health=1, qi=1),
+            EventChoice(
+                "Point out the herb that does not belong.",
+                alchemy=3,
+                perk_id="cauldron_sense",
+            ),
+        ),
+    ),
+    LifeEvent(
+        id="river",
+        title="The River Current",
+        text="The spring river is high. Someone dares the children to cross where the rope bridge broke.",
+        min_age=9,
+        max_age=12,
+        choices=(
+            EventChoice("Swim it.", body=2, health=-1),
+            EventChoice("Walk the long bank instead.", sense=1),
+            EventChoice(
+                "Stay in the cold water until your breath is quiet.",
+                health=2,
+                body=1,
+                perk_id="long_pulse",
+            ),
+        ),
+    ),
+    LifeEvent(
+        id="recruiter",
+        title="The Recruiter's Glance",
+        text="A sect recruiter looks over the festival crowd and stops, briefly, on you.",
+        min_age=11,
+        max_age=12,
+        choices=(
+            EventChoice("Step forward and bow.", qi=2, sense=1),
+            EventChoice("Stay where you are.", sense=2),
+            EventChoice(
+                "He remembers your face after the crowd moves on.",
+                qi=2,
+                body=1,
+                perk_id="fate_thread",
+            ),
+        ),
+    ),
+    # Adolescents, ages 13-20.
+    LifeEvent(
+        id="sparrow_nest",
+        title="The Sparrow's Nest",
+        text="A spirit herb has seeded in a sparrow's nest, high in a dead pine.",
+        min_age=13,
+        max_age=15,
+        choices=(
+            EventChoice("Climb for it.", body=1, alchemy=1, health=-1),
+            EventChoice("Leave the nest alone.", sense=1),
+            EventChoice(
+                "The branch breaks. You land, and you still have the herb.",
+                body=2,
+                alchemy=1,
+                perk_id="bone_forging",
+            ),
+        ),
+    ),
+    LifeEvent(
+        id="bandits",
+        title="Bandits on the Road",
+        text="Two men with staffs step out of the millet and ask what you are carrying.",
+        min_age=13,
+        max_age=16,
+        choices=(
+            EventChoice("Fight.", body=2, health=-2),
+            EventChoice("Slip into the millet and stay down.", sense=2),
+            EventChoice(
+                "Break a staff across your forearm.",
+                body=3,
+                health=-1,
+                perk_id="bone_forging",
+            ),
+            EventChoice(
+                "A pulse of qi startles them off the road.",
+                qi=2,
+                sense=1,
+                perk_id="spirit_well",
+            ),
+        ),
+    ),
+    LifeEvent(
+        id="alchemy_shed",
+        title="The Alchemy Shed",
+        text="The village healer lets you tend a pot, and then she leaves you alone with it.",
+        min_age=13,
+        max_age=17,
+        choices=(
+            EventChoice("Stir it exactly as you were told.", alchemy=2),
+            EventChoice("Taste the residue on the spoon.", health=-1, alchemy=2, qi=1),
+            EventChoice(
+                "Bank the fire before the pot blackens.",
+                alchemy=3,
+                qi=1,
+                perk_id="cauldron_sense",
+            ),
+        ),
+    ),
+    LifeEvent(
+        id="poisoned_well",
+        title="The Sour Well",
+        text="The well water smells wrong after the rain. People are already drinking it.",
+        min_age=14,
+        max_age=18,
+        choices=(
+            EventChoice("Haul river water instead.", body=1, health=1),
+            EventChoice("Drink a cup to see if they are fussing.", health=-2, qi=1),
+            EventChoice(
+                "Find the dead snake in the bucket and stop the line.",
+                alchemy=2,
+                health=2,
+                perk_id="cauldron_sense",
+            ),
+        ),
+    ),
+    LifeEvent(
+        id="mill_duel",
+        title="Behind the Mill",
+        text="A boy your age wants a fight where the adults will not see it.",
+        min_age=15,
+        max_age=18,
+        choices=(
+            EventChoice("Accept.", body=2, health=-1),
+            EventChoice("Refuse, and leave him the story.", sense=1),
+            EventChoice(
+                "Watch his shoulder and counter once.",
+                body=1,
+                sense=2,
+                perk_id="clear_mind",
+            ),
+            EventChoice(
+                "Trade blows until he is the one who quits.",
+                body=3,
+                health=-1,
+                perk_id="bone_forging",
+            ),
+        ),
+    ),
+    LifeEvent(
+        id="winter_vigil",
+        title="Winter Vigil",
+        text="Thieves have been at the village grain. Someone must sit in the dark and the cold.",
+        min_age=16,
+        max_age=20,
+        choices=(
+            EventChoice("Watch until dawn.", body=1, sense=2),
+            EventChoice("Sleep in turns, and miss the hour they come.", health=1),
+            EventChoice(
+                "The cold never reaches your chest.",
+                health=2,
+                sense=1,
+                perk_id="long_pulse",
+            ),
+        ),
+    ),
+    LifeEvent(
+        id="ancestral_hall",
+        title="The Ancestral Hall",
+        text="You are told to kneel in the hall until the incense is ash.",
+        min_age=17,
+        max_age=20,
+        choices=(
+            EventChoice("Kneel until your legs fail.", qi=2, sense=1),
+            EventChoice("Copy the names on the tablets instead.", sense=2),
+            EventChoice(
+                "The incense smoke answers your breath.",
+                qi=3,
+                perk_id="spirit_well",
+            ),
+            EventChoice(
+                "Understand one line of the family precept.",
+                sense=2,
+                qi=1,
+                perk_id="clear_mind",
+            ),
+        ),
+    ),
+    LifeEvent(
+        id="wolf_winter",
+        title="Wolf Winter",
+        text="A wolf is taking goats. The militia is short one pair of eyes.",
+        min_age=18,
+        max_age=20,
+        choices=(
+            EventChoice("Hunt with them.", body=2, health=-1),
+            EventChoice("Track it and do not close.", sense=2),
+            EventChoice(
+                "Outlast it in the snow.",
+                health=1,
+                body=2,
+                perk_id="long_pulse",
+            ),
+            EventChoice(
+                "It steps into the spear you were already holding.",
+                body=2,
+                qi=1,
+                perk_id="fate_thread",
+            ),
+        ),
+    ),
+)
+
+EVENT_BY_ID = {event.id: event for event in EVENT_LIST}
+YOUTH_AGE_MIN = 1
+YOUTH_AGE_MAX = 20
+
+
+def events_for(character: Character) -> list[LifeEvent]:
+    """Events whose ages and art requirement match this year of life."""
+    matched = []
+    for event in EVENT_LIST:
+        if not event.min_age <= character.age <= event.max_age:
+            continue
+        if event.requires_art and not character.art_id:
+            continue
+        matched.append(event)
+    return matched
+
+
+def pick_year_event(character: Character, rng: random.Random | None = None) -> LifeEvent | None:
+    """One event for this age, preferring a story the life has not seen yet."""
+    if not YOUTH_AGE_MIN <= character.age <= YOUTH_AGE_MAX:
+        return None
+    pool = events_for(character)
+    pinned = [event for event in pool if event.min_age == character.age == event.max_age]
+    if pinned:
+        pool = pinned
+    if not pool:
+        return None
+    unseen = [event for event in pool if event.id not in character.seen_event_ids]
+    chooser = rng.choice if rng is not None else random.choice
+    return chooser(unseen or pool)
+
+
+def visible_choices(event: LifeEvent, character: Character) -> tuple[EventChoice, ...]:
+    return tuple(
+        choice
+        for choice in event.choices
+        if choice.perk_id is None or choice.perk_id == character.perk_id
+    )
+
+
+def choice_text(choice: EventChoice) -> str:
+    if choice.perk_id:
+        return f"{PERKS[choice.perk_id].name}: {choice.label}"
+    return choice.label

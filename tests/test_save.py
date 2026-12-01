@@ -25,7 +25,9 @@ class SaveTests(unittest.TestCase):
                 alchemy=0,
                 lifespan=60,
                 log=["Birth. Earth root. Perk: Bone Forging Body."],
+                seen_event_ids=["crib", "herbalist"],
             ),
+            year_event_id="opening_cycle",
         )
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "life.json"
@@ -41,6 +43,8 @@ class SaveTests(unittest.TestCase):
         self.assertEqual(loaded.perk_offer, state.perk_offer)
         self.assertEqual(loaded.art_offer, state.art_offer)
         self.assertEqual(loaded.character.log, state.character.log)
+        self.assertEqual(loaded.character.seen_event_ids, ["crib", "herbalist"])
+        self.assertEqual(loaded.year_event_id, "opening_cycle")
 
 
 if __name__ == "__main__":

@@ -2,7 +2,8 @@ import unittest
 from dataclasses import replace
 
 from wuxia_life.content import ARTS, BASE_LIFESPAN, PERKS
-from wuxia_life.effects import apply_gains, event_gains, yearly_gains
+from wuxia_life.effects import apply_gains, choice_gains, yearly_gains
+from wuxia_life.events import EVENT_BY_ID
 from wuxia_life.model import Character, Gains
 
 
@@ -44,9 +45,10 @@ class YearlyGainsTests(unittest.TestCase):
         self.assertEqual(gains.qi, 1 + 3 + 1 + 1)
 
     def test_opening_cycle_follows_the_arts_strongest_stat(self):
-        body_art = event_gains(_child(art="earth_bone"), 10, 1)
+        follow = EVENT_BY_ID["opening_cycle"].choices[1]
+        body_art = choice_gains(_child(art="earth_bone"), follow)
         self.assertEqual(body_art, Gains(body=2))
-        fire_art = event_gains(_child(art="crimson_sun"), 10, 1)
+        fire_art = choice_gains(_child(art="crimson_sun"), follow)
         self.assertEqual(fire_art, Gains(qi=2))
 
     def test_health_cannot_fall_below_one(self):

@@ -1,4 +1,4 @@
-"""Terminal loop: birth, the perk draft, the years to the age-8 art, and the save."""
+"""Terminal loop: birth, the perk draft, the years through age 20, and the save."""
 
 from __future__ import annotations
 
@@ -12,7 +12,6 @@ from wuxia_life.content import (
     ARTS,
     BASE_LIFESPAN,
     DRAFT_SIZE,
-    EVENTS,
     PERKS,
     QUIET_AFTER,
     QUIET_BEFORE,
@@ -21,12 +20,19 @@ from wuxia_life.content import (
 from wuxia_life.effects import (
     add_gains,
     apply_gains,
+    choice_gains,
     describe_gains,
-    event_gains,
     synergy_notes,
     with_art,
     with_perk,
     yearly_gains,
+)
+from wuxia_life.events import (
+    EVENT_BY_ID,
+    YOUTH_AGE_MAX,
+    choice_text,
+    pick_year_event,
+    visible_choices,
 )
 from wuxia_life.model import Character, GameState, Gains
 from wuxia_life.save import SAVE_PATH, load_game, save_game
@@ -177,29 +183,31 @@ def _draft_art(state: GameState) -> bool:
 
 def _play_year(state: GameState) -> bool:
     character = state.character
-    event = EVENTS.get(character.age)
+    event = _year_event(state)
     _print_status(character)
     print()
-
-    if event is not None and character.age == 10 and not character.art_id:
-        event = None
 
     one_time = Gains()
     event_line = ""
     if event is not None:
         art_name = ARTS[character.art_id].name if character.art_id else "your art"
+        choices = visible_choices(event, character)
         print(event.title)
-        print(event.text.format(art=art_name))
+        print(event.text.format(art=art_name, name=character.name))
         print()
-        for index, choice in enumerate(event.choices, start=1):
-            preview = event_gains(character, character.age, index - 1)
-            print(f"{index}. {choice.label} ({describe_gains(preview)})")
+        for index, choice in enumerate(choices, start=1):
+            preview = choice_gains(character, choice)
+            print(f"{index}. {choice_text(choice)} ({describe_gains(preview)})")
         print()
-        picked = _choose("Choose: ", len(event.choices))
+        picked = _choose("Choose: ", len(choices))
         if picked is None:
             return False
-        one_time = event_gains(character, character.age, picked)
-        event_line = event.choices[picked].label
+        chosen = choices[picked]
+        one_time = choice_gains(character, chosen)
+        event_line = choice_text(chosen)
+        if event.id not in character.seen_event_ids:
+            character.seen_event_ids.append(event.id)
+        state.year_event_id = None
 
     yearly = yearly_gains(character)
     scene = "" if event_line else _quiet_line(character)
@@ -226,11 +234,23 @@ def _play_year(state: GameState) -> bool:
 
     finished_age = character.age
     character.age += 1
-    if finished_age == 12:
+    if finished_age == YOUTH_AGE_MAX:
         print()
-        print("The first road ends here. You may keep aging; sects and tribulations are not written yet.")
+        print("The village years end here. You may keep aging; sects and tribulations are not written yet.")
     print()
     return _wait_next()
+
+
+def _year_event(state: GameState):
+    character = state.character
+    if state.year_event_id:
+        pending = EVENT_BY_ID.get(state.year_event_id)
+        if pending is not None and pending.min_age <= character.age <= pending.max_age:
+            if not pending.requires_art or character.art_id:
+                return pending
+    event = pick_year_event(character)
+    state.year_event_id = None if event is None else event.id
+    return event
 
 
 def _quiet_line(character: Character) -> str:

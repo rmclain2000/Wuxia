@@ -5,11 +5,11 @@ from dataclasses import replace
 from wuxia_life.content import (
     ARTS,
     BASE_QI_PER_YEAR,
-    EVENTS,
     PERKS,
     STAT_LABELS,
     STAT_NAMES,
 )
+from wuxia_life.events import EventChoice
 from wuxia_life.model import Character, Gains
 
 
@@ -35,8 +35,7 @@ def yearly_gains(character: Character) -> Gains:
     )
 
 
-def event_gains(character: Character, age: int, choice_index: int) -> Gains:
-    choice = EVENTS[age].choices[choice_index]
+def choice_gains(character: Character, choice: EventChoice) -> Gains:
     if choice.bonus == "art_best":
         return _art_best_bonus(character)
     return Gains(

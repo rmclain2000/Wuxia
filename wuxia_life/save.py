@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 from wuxia_life.content import ARTS, PERKS
+from wuxia_life.events import EVENT_BY_ID
 from wuxia_life.model import Character, GameState
 
 SAVE_PATH = Path(__file__).resolve().parent.parent / "saves" / "life.json"
@@ -16,6 +17,7 @@ def save_game(state: GameState, path: Path = SAVE_PATH) -> None:
         "phase": state.phase,
         "perk_offer": list(state.perk_offer),
         "art_offer": list(state.art_offer),
+        "year_event_id": state.year_event_id,
         "character": {
             "name": state.character.name,
             "spiritual_root": state.character.spiritual_root,
@@ -29,6 +31,7 @@ def save_game(state: GameState, path: Path = SAVE_PATH) -> None:
             "alchemy": state.character.alchemy,
             "lifespan": state.character.lifespan,
             "log": list(state.character.log),
+            "seen_event_ids": list(state.character.seen_event_ids),
         },
     }
     path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
@@ -52,6 +55,7 @@ def load_game(path: Path = SAVE_PATH) -> GameState | None:
         alchemy=character_data["alchemy"],
         lifespan=character_data["lifespan"],
         log=list(character_data.get("log", [])),
+        seen_event_ids=list(character_data.get("seen_event_ids", [])),
     )
     state = GameState(
         version=data.get("version", 1),
@@ -59,6 +63,7 @@ def load_game(path: Path = SAVE_PATH) -> GameState | None:
         character=character,
         perk_offer=list(data.get("perk_offer", [])),
         art_offer=list(data.get("art_offer", [])),
+        year_event_id=data.get("year_event_id"),
     )
     _validate(state)
     return state
@@ -74,3 +79,8 @@ def _validate(state: GameState) -> None:
         raise ValueError(f"Unknown phase: {state.phase}")
     if state.phase in {"art_draft", "play"} and character.perk_id is None:
         raise ValueError("A life past birth needs a perk.")
+    if state.year_event_id is not None and state.year_event_id not in EVENT_BY_ID:
+        raise ValueError(f"Unknown event: {state.year_event_id}")
+    unknown = [event_id for event_id in character.seen_event_ids if event_id not in EVENT_BY_ID]
+    if unknown:
+        raise ValueError(f"Unknown event: {unknown[0]}")

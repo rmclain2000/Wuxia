@@ -20,6 +20,7 @@ from wuxia_life.content import (
 )
 from wuxia_life.factions import (
     SUBFACTION_FACTIONS,
+    affinity_label,
     assign_faction,
     format_faction,
     subfactions_for,
@@ -209,7 +210,7 @@ def _play_year(state: GameState) -> bool:
         art_name = ARTS[character.art_id].name if character.art_id else "your art"
         choices = visible_choices(event, character)
         print(event.title)
-        print(event.text.format(art=art_name, name=character.name))
+        print(event.text.format(art=art_name, name=character.name, faction=format_faction(character)))
         print()
         for index, choice in enumerate(choices, start=1):
             preview = choice_gains(character, choice)
@@ -256,7 +257,8 @@ def _complete_year(state: GameState, event, chosen) -> bool:
     apply_gains(character, add_gains(yearly, one_time))
     print(
         f"Now  Qi {character.qi}  Health {character.health}  "
-        f"Body {character.body}  Sense {character.sense}  Alchemy {character.alchemy}"
+        f"Body {character.body}  Sense {character.sense}  Alchemy {character.alchemy}  "
+        f"Affinity {character.affinity:+d}"
     )
 
     if scene:
@@ -274,7 +276,7 @@ def _complete_year(state: GameState, event, chosen) -> bool:
     character.age += 1
     if finished_age == YOUTH_AGE_MAX:
         print()
-        print("The village years end here. You may keep aging; sects and tribulations are not written yet.")
+        print("The village years end. From here, your faction and your affinity decide who will have you.")
     print()
     return _wait_next()
 
@@ -364,6 +366,7 @@ def _print_status(character: Character) -> None:
         f"Qi {character.qi}   Health {character.health}   Body {character.body}   "
         f"Sense {character.sense}   Alchemy {character.alchemy}"
     )
+    print(f"Affinity {character.affinity:+d}, {affinity_label(character.affinity)}")
     for line in format_profile(combat_profile(character)):
         print(line)
 

@@ -73,7 +73,7 @@ class EventTests(unittest.TestCase):
 
     def test_birth_and_later_life_stay_quiet(self):
         self.assertIsNone(pick_year_event(_life(0)))
-        self.assertIsNone(pick_year_event(_life(21, art="earth_bone")))
+        self.assertIsNone(pick_year_event(_life(81, art="earth_bone")))
 
 
 if __name__ == "__main__":

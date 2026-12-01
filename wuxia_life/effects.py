@@ -44,6 +44,7 @@ def choice_gains(character: Character, choice: EventChoice) -> Gains:
         body=choice.body,
         sense=choice.sense,
         alchemy=choice.alchemy,
+        affinity=choice.affinity,
     )
 
 
@@ -52,6 +53,7 @@ def add_gains(*parts: Gains) -> Gains:
     for part in parts:
         for name, value in part:
             totals[name] += value
+    totals["affinity"] = sum(part.affinity for part in parts)
     return Gains(**totals)
 
 
@@ -61,6 +63,7 @@ def apply_gains(character: Character, gains: Gains) -> None:
     character.body = max(0, character.body + gains.body)
     character.sense = max(0, character.sense + gains.sense)
     character.alchemy = max(0, character.alchemy + gains.alchemy)
+    character.affinity = max(-100, min(100, character.affinity + gains.affinity))
 
 
 def describe_gains(gains: Gains) -> str:
@@ -69,6 +72,9 @@ def describe_gains(gains: Gains) -> str:
         if value:
             sign = "+" if value > 0 else ""
             parts.append(f"{STAT_LABELS[name]} {sign}{value}")
+    if gains.affinity:
+        sign = "+" if gains.affinity > 0 else ""
+        parts.append(f"Affinity {sign}{gains.affinity}")
     return ", ".join(parts) if parts else "no change"
 
 

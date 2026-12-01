@@ -17,6 +17,7 @@ class Character:
     body: int = 0
     sense: int = 0
     alchemy: int = 0
+    affinity: int = 0
     lifespan: int = 60
     log: list[str] = field(default_factory=list)
     seen_event_ids: list[str] = field(default_factory=list)
@@ -42,6 +43,7 @@ class Gains:
     body: int = 0
     sense: int = 0
     alchemy: int = 0
+    affinity: int = 0
 
     def __iter__(self):
         yield "qi", self.qi

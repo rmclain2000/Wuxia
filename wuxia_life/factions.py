@@ -23,27 +23,34 @@ FACTION_NAMES = {
 SUBFACTION_FACTIONS = (MERCHANT, SECT)
 
 
+# Affinity at or beyond these values is extreme. Negative is evil.
+EXTREME_AFFINITY = 60
+# "low" means hostile to extreme evil. "high" means hostile to extreme good.
+MILITARY_HOSTILE_TO = "low"
+
+
 @dataclass(frozen=True)
 class Subfaction:
     id: str
     name: str
     faction_id: str
     summary: str
+    hostile_to: str | None = None
 
 
 HOUSES = (
-    Subfaction("gold_abacus", "Gold Abacus House", MERCHANT, "Coin, grain, and careful books."),
+    Subfaction("gold_abacus", "Gold Abacus House", MERCHANT, "Coin, grain, and careful books.", "low"),
     Subfaction("silk_relay", "Silk Relay House", MERCHANT, "Caravans and news from downriver."),
-    Subfaction("salt_cart", "Salt Cart Compact", MERCHANT, "Heavy goods and the roads that carry them."),
+    Subfaction("salt_cart", "Salt Cart Compact", MERCHANT, "Heavy goods and the roads that carry them.", "high"),
     Subfaction("herb_stall", "Hundred Herb Stall", MERCHANT, "Medicines, roots, and the people who buy them."),
 )
 
 SECTS = (
-    Subfaction("azure_cloud", "Azure Cloud Sect", SECT, "Sword qi and the high peaks."),
-    Subfaction("iron_bell", "Iron Bell Sect", SECT, "Body tempering and the temple drums."),
-    Subfaction("quiet_pool", "Quiet Pool Sect", SECT, "A still mind and hidden arts."),
-    Subfaction("crimson_furnace", "Crimson Furnace Sect", SECT, "Fire, furnaces, and pills."),
-    Subfaction("white_marsh", "White Marsh Sect", SECT, "Tracking, beasts, and the outer wilds."),
+    Subfaction("azure_cloud", "Azure Cloud Sect", SECT, "Sword qi and the high peaks.", "low"),
+    Subfaction("iron_bell", "Iron Bell Sect", SECT, "Body tempering and the temple drums.", "low"),
+    Subfaction("quiet_pool", "Quiet Pool Sect", SECT, "A still mind and hidden arts.", "low"),
+    Subfaction("crimson_furnace", "Crimson Furnace Sect", SECT, "Fire, furnaces, and pills.", "high"),
+    Subfaction("white_marsh", "White Marsh Sect", SECT, "Tracking, beasts, and the outer wilds.", "low"),
 )
 
 SUBFACTIONS = {item.id: item for item in (*HOUSES, *SECTS)}
@@ -76,6 +83,44 @@ def assign_faction(character: Character, faction_id: str, subfaction_id: str | N
     if before == after:
         return None
     return after
+
+
+def affinity_label(value: int) -> str:
+    if value >= EXTREME_AFFINITY:
+        return "Righteous"
+    if value >= 20:
+        return "Kind"
+    if value > -20:
+        return "Neutral"
+    if value > -EXTREME_AFFINITY:
+        return "Cruel"
+    return "Villainous"
+
+
+def membership_hostility(character: Character) -> str | None:
+    """The extreme this life's own faction will not abide."""
+    if character.subfaction_id:
+        return SUBFACTIONS[character.subfaction_id].hostile_to
+    if character.faction_id == MILITARY:
+        return MILITARY_HOSTILE_TO
+    return None
+
+
+def faces_hostility(character: Character, direction: str, scope: str) -> bool:
+    """True when an extreme affinity has made a faction openly hostile."""
+    if direction == "high" and character.affinity < EXTREME_AFFINITY:
+        return False
+    if direction == "low" and character.affinity > -EXTREME_AFFINITY:
+        return False
+    if direction not in {"high", "low"}:
+        return False
+    own = membership_hostility(character)
+    if scope == "own":
+        return own == direction
+    # Outsiders who hate this extreme still come, even when your own people do too.
+    if scope == "other":
+        return True
+    return False
 
 
 def choice_prefix(faction_id: str | None, subfaction_id: str | None) -> str:

@@ -1,8 +1,8 @@
-"""Age-banded events for a life from one to twenty.
+"""Age-banded events from childhood through a long adult life.
 
-Each year in that span draws one event from the matching band. A choice marked
-with a perk appears only when the life has that perk. An event whose ages are
-a single year, such as the opening cycle, always happens on that birthday.
+Each year draws one event from the matching band. A choice can require a perk,
+a faction, or an affinity. An event pinned to one age, such as the opening
+cycle, always happens on that birthday.
 """
 
 from __future__ import annotations
@@ -11,7 +11,7 @@ import random
 from dataclasses import dataclass
 
 from wuxia_life.content import PERKS
-from wuxia_life.factions import CIVILIAN, choice_prefix
+from wuxia_life.factions import CIVILIAN, choice_prefix, faces_hostility
 from wuxia_life.model import Character
 
 
@@ -34,6 +34,9 @@ class EventChoice:
     # Choosing this sets Current Faction. Merchant and Sect then ask for a house or sect.
     join_faction: str | None = None
     join_subfaction: str | None = None
+    affinity: int = 0
+    min_affinity: int | None = None
+    max_affinity: int | None = None
 
 
 @dataclass(frozen=True)
@@ -45,6 +48,14 @@ class LifeEvent:
     max_age: int
     choices: tuple[EventChoice, ...]
     requires_art: bool = False
+    # When set, the life must already belong to this faction or subfaction.
+    faction_id: str | None = None
+    subfaction_id: str | None = None
+    min_affinity: int | None = None
+    max_affinity: int | None = None
+    # "low" is extreme evil, "high" is extreme good. Scope is "own" or "other".
+    hostility: str | None = None
+    hostility_scope: str | None = None
 
 
 EVENT_LIST = (
@@ -579,18 +590,34 @@ EVENT_LIST = (
     ),
 )
 
+from wuxia_life.adult import ADULT_EVENTS
+
+EVENT_LIST = EVENT_LIST + ADULT_EVENTS
 EVENT_BY_ID = {event.id: event for event in EVENT_LIST}
+
 YOUTH_AGE_MIN = 1
 YOUTH_AGE_MAX = 20
+ADULT_AGE_MIN = 21
+ADULT_AGE_MAX = 80
 
 
 def events_for(character: Character) -> list[LifeEvent]:
-    """Events whose ages and art requirement match this year of life."""
+    """Events whose ages, faction, affinity, and hostility match this year."""
     matched = []
     for event in EVENT_LIST:
         if not event.min_age <= character.age <= event.max_age:
             continue
         if event.requires_art and not character.art_id:
+            continue
+        if event.faction_id is not None and event.faction_id != character.faction_id:
+            continue
+        if event.subfaction_id is not None and event.subfaction_id != character.subfaction_id:
+            continue
+        if event.min_affinity is not None and character.affinity < event.min_affinity:
+            continue
+        if event.max_affinity is not None and character.affinity > event.max_affinity:
+            continue
+        if event.hostility and not faces_hostility(character, event.hostility, event.hostility_scope or ""):
             continue
         matched.append(event)
     return matched
@@ -598,7 +625,7 @@ def events_for(character: Character) -> list[LifeEvent]:
 
 def pick_year_event(character: Character, rng: random.Random | None = None) -> LifeEvent | None:
     """One event for this age, preferring a story the life has not seen yet."""
-    if not YOUTH_AGE_MIN <= character.age <= YOUTH_AGE_MAX:
+    if character.age < YOUTH_AGE_MIN or character.age > ADULT_AGE_MAX:
         return None
     pool = events_for(character)
     pinned = [event for event in pool if event.min_age == character.age == event.max_age]
@@ -623,6 +650,10 @@ def _choice_visible(choice: EventChoice, character: Character) -> bool:
     if choice.subfaction_id is not None and choice.subfaction_id != character.subfaction_id:
         return False
     if choice.requires_joined and character.faction_id == CIVILIAN:
+        return False
+    if choice.min_affinity is not None and character.affinity < choice.min_affinity:
+        return False
+    if choice.max_affinity is not None and character.affinity > choice.max_affinity:
         return False
     return True
 

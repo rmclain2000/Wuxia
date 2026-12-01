@@ -5,6 +5,11 @@ from pathlib import Path
 
 from wuxia_life.content import ARTS, PERKS
 from wuxia_life.events import EVENT_BY_ID
+from wuxia_life.factions import (
+    FACTION_NAMES,
+    SUBFACTION_FACTIONS,
+    SUBFACTIONS,
+)
 from wuxia_life.model import Character, GameState
 
 SAVE_PATH = Path(__file__).resolve().parent.parent / "saves" / "life.json"
@@ -18,12 +23,17 @@ def save_game(state: GameState, path: Path = SAVE_PATH) -> None:
         "perk_offer": list(state.perk_offer),
         "art_offer": list(state.art_offer),
         "year_event_id": state.year_event_id,
+        "pending_join_faction": state.pending_join_faction,
+        "pending_choice_label": state.pending_choice_label,
+        "subfaction_offer": list(state.subfaction_offer),
         "character": {
             "name": state.character.name,
             "spiritual_root": state.character.spiritual_root,
             "age": state.character.age,
             "perk_id": state.character.perk_id,
             "art_id": state.character.art_id,
+            "faction_id": state.character.faction_id,
+            "subfaction_id": state.character.subfaction_id,
             "qi": state.character.qi,
             "health": state.character.health,
             "body": state.character.body,
@@ -48,6 +58,8 @@ def load_game(path: Path = SAVE_PATH) -> GameState | None:
         age=character_data["age"],
         perk_id=character_data["perk_id"],
         art_id=character_data["art_id"],
+        faction_id=character_data.get("faction_id", "civilian"),
+        subfaction_id=character_data.get("subfaction_id"),
         qi=character_data["qi"],
         health=character_data["health"],
         body=character_data["body"],
@@ -64,6 +76,9 @@ def load_game(path: Path = SAVE_PATH) -> GameState | None:
         perk_offer=list(data.get("perk_offer", [])),
         art_offer=list(data.get("art_offer", [])),
         year_event_id=data.get("year_event_id"),
+        pending_join_faction=data.get("pending_join_faction"),
+        pending_choice_label=data.get("pending_choice_label"),
+        subfaction_offer=list(data.get("subfaction_offer", [])),
     )
     _validate(state)
     return state
@@ -84,3 +99,21 @@ def _validate(state: GameState) -> None:
     unknown = [event_id for event_id in character.seen_event_ids if event_id not in EVENT_BY_ID]
     if unknown:
         raise ValueError(f"Unknown event: {unknown[0]}")
+    if character.faction_id not in FACTION_NAMES:
+        raise ValueError(f"Unknown faction: {character.faction_id}")
+    if character.subfaction_id is not None and character.subfaction_id not in SUBFACTIONS:
+        raise ValueError(f"Unknown subfaction: {character.subfaction_id}")
+    if character.faction_id in SUBFACTION_FACTIONS:
+        if character.subfaction_id is None:
+            raise ValueError(f"{character.faction_id} needs a house or sect.")
+        owner = SUBFACTIONS[character.subfaction_id].faction_id
+        if owner != character.faction_id:
+            raise ValueError(f"{character.subfaction_id} is not part of {character.faction_id}.")
+    elif character.subfaction_id is not None:
+        raise ValueError(f"{character.faction_id} has no subfaction.")
+    if state.pending_join_faction is not None and state.pending_join_faction not in SUBFACTION_FACTIONS:
+        raise ValueError(f"Cannot draft a subfaction for {state.pending_join_faction}.")
+    for offer_id in state.subfaction_offer:
+        offer = SUBFACTIONS.get(offer_id)
+        if offer is None or offer.faction_id != state.pending_join_faction:
+            raise ValueError(f"Unknown subfaction offer: {offer_id}")

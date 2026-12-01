@@ -18,6 +18,12 @@ from wuxia_life.content import (
     QUIET_BEFORE,
     ROOTS,
 )
+from wuxia_life.factions import (
+    SUBFACTION_FACTIONS,
+    assign_faction,
+    format_faction,
+    subfactions_for,
+)
 from wuxia_life.effects import (
     add_gains,
     apply_gains,
@@ -185,13 +191,20 @@ def _draft_art(state: GameState) -> bool:
 
 
 def _play_year(state: GameState) -> bool:
+    if state.pending_join_faction:
+        event = EVENT_BY_ID[state.year_event_id]
+        chosen = _choice_by_label(event, state.pending_choice_label)
+        _print_status(state.character)
+        if not _choose_subfaction(state):
+            return False
+        return _complete_year(state, event, chosen)
+
     character = state.character
     event = _year_event(state)
     _print_status(character)
     print()
 
-    one_time = Gains()
-    event_line = ""
+    chosen = None
     if event is not None:
         art_name = ARTS[character.art_id].name if character.art_id else "your art"
         choices = visible_choices(event, character)
@@ -206,8 +219,26 @@ def _play_year(state: GameState) -> bool:
         if picked is None:
             return False
         chosen = choices[picked]
+        if _needs_subfaction(chosen):
+            _offer_subfactions(state, chosen)
+            if not _choose_subfaction(state):
+                return False
+        elif chosen.join_faction:
+            _announce_faction(character, chosen.join_faction, chosen.join_subfaction)
+
+    return _complete_year(state, event, chosen)
+
+
+def _complete_year(state: GameState, event, chosen) -> bool:
+    character = state.character
+    one_time = Gains()
+    event_line = ""
+    faction_line = ""
+    if chosen is not None:
         one_time = choice_gains(character, chosen)
         event_line = choice_text(chosen)
+        if chosen.join_faction:
+            faction_line = format_faction(character)
         if event.id not in character.seen_event_ids:
             character.seen_event_ids.append(event.id)
         state.year_event_id = None
@@ -219,6 +250,8 @@ def _play_year(state: GameState) -> bool:
     print(f"Tempering this year: {describe_gains(yearly)}")
     if event_line:
         print(f"The moment itself: {describe_gains(one_time)}")
+    if faction_line and chosen is not None and chosen.join_faction:
+        print(f"Faction: {faction_line}")
 
     apply_gains(character, add_gains(yearly, one_time))
     print(
@@ -233,6 +266,8 @@ def _play_year(state: GameState) -> bool:
             f"Age {character.age}. {event.title}. {event_line} "
             f"({describe_gains(one_time)}). Tempering: {describe_gains(yearly)}."
         )
+        if chosen is not None and chosen.join_faction:
+            log += f" Faction: {faction_line}."
     character.log.append(log)
 
     finished_age = character.age
@@ -242,6 +277,55 @@ def _play_year(state: GameState) -> bool:
         print("The village years end here. You may keep aging; sects and tribulations are not written yet.")
     print()
     return _wait_next()
+
+
+def _needs_subfaction(choice) -> bool:
+    return choice.join_faction in SUBFACTION_FACTIONS and not choice.join_subfaction
+
+
+def _offer_subfactions(state: GameState, choice) -> None:
+    if len(state.subfaction_offer) == DRAFT_SIZE and state.pending_join_faction == choice.join_faction:
+        return
+    pool = [item.id for item in subfactions_for(choice.join_faction)]
+    state.pending_join_faction = choice.join_faction
+    state.pending_choice_label = choice.label
+    state.subfaction_offer = random.sample(pool, DRAFT_SIZE)
+
+
+def _choose_subfaction(state: GameState) -> bool:
+    from wuxia_life.factions import SUBFACTIONS
+
+    options = [SUBFACTIONS[item_id] for item_id in state.subfaction_offer]
+    noun = "sect" if state.pending_join_faction == "sect" else "house"
+    print()
+    print(f"Three {noun}s will take your name. Choose one.")
+    print()
+    for index, subfaction in enumerate(options, start=1):
+        print(f"{index}. {subfaction.name}")
+        print(f"   {subfaction.summary}")
+        print()
+    picked = _choose(f"Choose a {noun}: ", len(options))
+    if picked is None:
+        return False
+    chosen = options[picked]
+    _announce_faction(state.character, state.pending_join_faction, chosen.id)
+    state.pending_join_faction = None
+    state.pending_choice_label = None
+    state.subfaction_offer = []
+    return True
+
+
+def _announce_faction(character: Character, faction_id: str, subfaction_id: str | None) -> None:
+    changed = assign_faction(character, faction_id, subfaction_id)
+    if changed:
+        print(f"You are now {changed}.")
+
+
+def _choice_by_label(event, label: str):
+    for choice in event.choices:
+        if choice.label == label:
+            return choice
+    raise KeyError(label)
 
 
 def _year_event(state: GameState):
@@ -275,6 +359,7 @@ def _print_status(character: Character) -> None:
     print(f"Age {character.age}  |  {character.name}")
     print(f"Root: {character.spiritual_root}    Perk: {perk}")
     print(f"Art: {art}    Lifespan: {character.lifespan}")
+    print(f"Faction: {format_faction(character)}")
     print(
         f"Qi {character.qi}   Health {character.health}   Body {character.body}   "
         f"Sense {character.sense}   Alchemy {character.alchemy}"

@@ -11,6 +11,7 @@ import random
 from dataclasses import dataclass
 
 from wuxia_life.content import PERKS
+from wuxia_life.factions import CIVILIAN, choice_prefix
 from wuxia_life.model import Character
 
 
@@ -25,6 +26,14 @@ class EventChoice:
     # "art_best" grants +2 to the art's strongest stat.
     bonus: str = ""
     perk_id: str | None = None
+    # Shown only when the life already belongs to this faction or subfaction.
+    faction_id: str | None = None
+    subfaction_id: str | None = None
+    # Shown only when the life has left Civilian.
+    requires_joined: bool = False
+    # Choosing this sets Current Faction. Merchant and Sect then ask for a house or sect.
+    join_faction: str | None = None
+    join_subfaction: str | None = None
 
 
 @dataclass(frozen=True)
@@ -133,6 +142,12 @@ EVENT_LIST = (
                 alchemy=3,
                 perk_id="cauldron_sense",
             ),
+            EventChoice(
+                "Buy the rare roots for the stall.",
+                alchemy=3,
+                qi=1,
+                subfaction_id="herb_stall",
+            ),
         ),
     ),
     LifeEvent(
@@ -205,6 +220,12 @@ EVENT_LIST = (
                 alchemy=1,
                 perk_id="fate_thread",
             ),
+            EventChoice(
+                "Pay with your house's chop and earn a favor.",
+                qi=1,
+                alchemy=1,
+                faction_id="merchant",
+            ),
         ),
     ),
     # Youth, ages 8-12. The art is chosen at the start of age 8.
@@ -228,6 +249,23 @@ EVENT_LIST = (
                 "Let the well under your ribs answer the cycle.",
                 qi=3,
                 perk_id="spirit_well",
+            ),
+        ),
+    ),
+    LifeEvent(
+        id="ledger",
+        title="The Ledger",
+        text="A clerk sits under a canvas awning with an open house book and an extra brush.",
+        min_age=12,
+        max_age=17,
+        choices=(
+            EventChoice("Watch how the numbers are written.", sense=1, alchemy=1),
+            EventChoice("Sign the house book.", alchemy=1, qi=1, join_faction="merchant"),
+            EventChoice(
+                "Quote your house's rates and take the contract.",
+                alchemy=2,
+                qi=1,
+                faction_id="merchant",
             ),
         ),
     ),
@@ -297,6 +335,40 @@ EVENT_LIST = (
                 body=1,
                 perk_id="fate_thread",
             ),
+            EventChoice(
+                "Ask to be taken into a sect.",
+                qi=1,
+                sense=1,
+                join_faction="sect",
+            ),
+            EventChoice(
+                "Greet him as a disciple of your own sect.",
+                qi=2,
+                sense=1,
+                faction_id="sect",
+            ),
+        ),
+    ),
+    LifeEvent(
+        id="garrison",
+        title="The Garrison Notice",
+        text="A notice on the militia gate asks for names. The sergeant waits with a brush.",
+        min_age=14,
+        max_age=18,
+        choices=(
+            EventChoice("Read it and walk on.", sense=1),
+            EventChoice(
+                "Give your name to the sergeant.",
+                body=2,
+                sense=1,
+                join_faction="military",
+            ),
+            EventChoice(
+                "Report for the extra watch.",
+                body=1,
+                sense=2,
+                faction_id="military",
+            ),
         ),
     ),
     # Adolescents, ages 13-20.
@@ -338,6 +410,18 @@ EVENT_LIST = (
                 sense=1,
                 perk_id="spirit_well",
             ),
+            EventChoice(
+                "Show the garrison token.",
+                body=1,
+                sense=1,
+                faction_id="military",
+            ),
+            EventChoice(
+                "Pay them from the house purse.",
+                qi=1,
+                sense=1,
+                faction_id="merchant",
+            ),
         ),
     ),
     LifeEvent(
@@ -354,6 +438,12 @@ EVENT_LIST = (
                 alchemy=3,
                 qi=1,
                 perk_id="cauldron_sense",
+            ),
+            EventChoice(
+                "Fire the pot the way the furnace taught you.",
+                alchemy=3,
+                qi=2,
+                subfaction_id="crimson_furnace",
             ),
         ),
     ),
@@ -394,6 +484,12 @@ EVENT_LIST = (
                 body=3,
                 health=-1,
                 perk_id="bone_forging",
+            ),
+            EventChoice(
+                "Answer with the Iron Bell stance.",
+                body=2,
+                sense=1,
+                subfaction_id="iron_bell",
             ),
         ),
     ),
@@ -457,6 +553,28 @@ EVENT_LIST = (
                 qi=1,
                 perk_id="fate_thread",
             ),
+            EventChoice(
+                "Take the flank. The militia already knows your name.",
+                body=2,
+                sense=2,
+                faction_id="military",
+            ),
+        ),
+    ),
+    LifeEvent(
+        id="leave_the_roll",
+        title="The Roll Book",
+        text="Someone asks whether your name still belongs where it is written.",
+        min_age=16,
+        max_age=20,
+        choices=(
+            EventChoice("Keep your place.", qi=1),
+            EventChoice(
+                "Cross the name out and go home.",
+                sense=1,
+                join_faction="civilian",
+                requires_joined=True,
+            ),
         ),
     ),
 )
@@ -494,14 +612,28 @@ def pick_year_event(character: Character, rng: random.Random | None = None) -> L
 
 
 def visible_choices(event: LifeEvent, character: Character) -> tuple[EventChoice, ...]:
-    return tuple(
-        choice
-        for choice in event.choices
-        if choice.perk_id is None or choice.perk_id == character.perk_id
-    )
+    return tuple(choice for choice in event.choices if _choice_visible(choice, character))
+
+
+def _choice_visible(choice: EventChoice, character: Character) -> bool:
+    if choice.perk_id is not None and choice.perk_id != character.perk_id:
+        return False
+    if choice.faction_id is not None and choice.faction_id != character.faction_id:
+        return False
+    if choice.subfaction_id is not None and choice.subfaction_id != character.subfaction_id:
+        return False
+    if choice.requires_joined and character.faction_id == CIVILIAN:
+        return False
+    return True
 
 
 def choice_text(choice: EventChoice) -> str:
+    prefixes = []
+    faction_label = choice_prefix(choice.faction_id, choice.subfaction_id)
+    if faction_label:
+        prefixes.append(faction_label)
     if choice.perk_id:
-        return f"{PERKS[choice.perk_id].name}: {choice.label}"
-    return choice.label
+        prefixes.append(PERKS[choice.perk_id].name)
+    if not prefixes:
+        return choice.label
+    return f"{', '.join(prefixes)}: {choice.label}"

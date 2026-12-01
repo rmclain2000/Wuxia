@@ -10,6 +10,8 @@ class Character:
     age: int = 0
     perk_id: str | None = None
     art_id: str | None = None
+    faction_id: str = "civilian"
+    subfaction_id: str | None = None
     qi: int = 0
     health: int = 8
     body: int = 0
@@ -27,6 +29,9 @@ class GameState:
     perk_offer: list[str] = field(default_factory=list)
     art_offer: list[str] = field(default_factory=list)
     year_event_id: str | None = None
+    pending_join_faction: str | None = None
+    pending_choice_label: str | None = None
+    subfaction_offer: list[str] = field(default_factory=list)
     version: int = 1
 
 

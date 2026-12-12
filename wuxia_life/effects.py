@@ -8,8 +8,9 @@ from wuxia_life.content import (
     PERKS,
     STAT_LABELS,
     STAT_NAMES,
+    TRAITS,
 )
-from wuxia_life.events import EventChoice
+from wuxia_life.event_types import EventChoice
 from wuxia_life.model import Character, Gains
 
 
@@ -36,16 +37,15 @@ def yearly_gains(character: Character) -> Gains:
 
 
 def choice_gains(character: Character, choice: EventChoice) -> Gains:
+    gains = Gains(**{name: getattr(choice, name) for name in STAT_NAMES}, affinity=choice.affinity)
     if choice.bonus == "art_best":
-        return _art_best_bonus(character)
-    return Gains(
-        qi=choice.qi,
-        health=choice.health,
-        body=choice.body,
-        sense=choice.sense,
-        alchemy=choice.alchemy,
-        affinity=choice.affinity,
-    )
+        gains = add_gains(gains, _art_best_bonus(character))
+    for trait_id in character.traits:
+        stat = TRAITS[trait_id].stat
+        value = getattr(gains, stat)
+        if value > 0:
+            gains = replace(gains, **{stat: value + 1})
+    return gains
 
 
 def add_gains(*parts: Gains) -> Gains:

@@ -23,28 +23,25 @@ class EventTests(unittest.TestCase):
         ids = [event.id for event in EVENT_LIST]
         self.assertEqual(len(ids), len(set(ids)))
 
-    def test_every_youth_year_has_an_event(self):
-        for age in range(YOUTH_AGE_MIN, YOUTH_AGE_MAX + 1):
-            with_art = _life(age, art="earth_bone")
-            without_art = _life(age, art=None)
-            self.assertTrue(events_for(with_art), age)
-            if age == 10:
-                self.assertTrue(events_for(without_art), age)
-            else:
-                self.assertTrue(events_for(with_art) or events_for(without_art))
+    def test_every_prologue_stage_has_a_scene_except_the_two_gates(self):
+        for age in range(1, 13):
+            for stage in (1, 2, 3):
+                if (age, stage) in {(8, 1), (12, 1)}:
+                    continue
+                self.assertTrue(events_for(_life(age, art="earth_bone"), stage), (age, stage))
 
     def test_crib_is_only_for_infants(self):
         self.assertIn(EVENT_BY_ID["crib"], events_for(_life(1)))
         self.assertNotIn(EVENT_BY_ID["crib"], events_for(_life(8, art="earth_bone")))
 
-    def test_opening_cycle_is_age_ten_and_needs_an_art(self):
+    def test_opening_cycle_is_the_spring_of_year_ten(self):
         cycle = EVENT_BY_ID["opening_cycle"]
         with_art = _life(10, art="crimson_sun")
-        self.assertIn(cycle, events_for(with_art))
-        self.assertNotIn(cycle, events_for(_life(10)))
-        self.assertNotIn(cycle, events_for(_life(9, art="crimson_sun")))
+        self.assertIn(cycle, events_for(with_art, 1))
+        self.assertNotIn(cycle, events_for(_life(10), 1))
+        self.assertNotIn(cycle, events_for(with_art, 2))
         for _ in range(5):
-            self.assertEqual(pick_year_event(with_art).id, "opening_cycle")
+            self.assertEqual(pick_year_event(with_art, stage=1).id, "opening_cycle")
 
     def test_perk_choices_appear_only_for_that_perk(self):
         crib = EVENT_BY_ID["crib"]
@@ -66,6 +63,7 @@ class EventTests(unittest.TestCase):
             phase="play",
             character=_life(4, perk="cauldron_sense"),
             year_event_id="herbalist",
+            stage=2,
         )
         self.assertEqual(_year_event(state).id, "herbalist")
         labels = [choice.perk_id for choice in visible_choices(_year_event(state), state.character)]

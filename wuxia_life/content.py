@@ -1,4 +1,4 @@
-"""Perks, cultivation arts, and the quiet years between events."""
+"""Gifts, learned traits and cultivation arts for the twelve-year prologue."""
 
 from dataclasses import dataclass, field
 
@@ -164,25 +164,30 @@ ART_LIST = (
     ),
 )
 
-QUIET_BEFORE = {
-    0: "You hold a stance until the morning mist burns off the fields.",
-    1: "You copy the village breathing count until your legs go numb.",
-    2: "An elder taps your shoulder once and tells you to stand straighter.",
-    3: "You carry water until the buckets stop shaking.",
-    5: "Rain keeps the village indoors. You practice the breath where no one watches.",
-    7: "You wake before the rooster and hold the stance in the dark.",
-}
 
-QUIET_AFTER = (
-    "You sit with {art} until sweat salts your collar.",
-    "The manual's first pages are already soft at the corners.",
-    "{art} answers more readily than it did yesterday.",
-)
+@dataclass(frozen=True)
+class Trait:
+    name: str
+    stat: str
+
+    @property
+    def summary(self) -> str:
+        return f"+1 {STAT_LABELS[self.stat]} when a later choice raises it"
+
+
+TRAITS = {
+    "keen_ear": Trait("Keen Ear", "sense"),
+    "sure_foot": Trait("Sure Foot", "body"),
+    "steady_hands": Trait("Steady Hands", "alchemy"),
+    "still_breath": Trait("Still Breath", "qi"),
+}
 
 PERKS = {perk.id: perk for perk in PERK_LIST}
 ARTS = {art.id: art for art in ART_LIST}
 
 ART_AGE = 8
+FINAL_YEAR = 12
+STAGES_PER_YEAR = 3
 BASE_LIFESPAN = 60
 BASE_QI_PER_YEAR = 1
 DRAFT_SIZE = 3

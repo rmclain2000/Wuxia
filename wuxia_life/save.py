@@ -3,7 +3,7 @@
 import json
 from pathlib import Path
 
-from wuxia_life.content import ARTS, PERKS
+from wuxia_life.content import ARTS, PERKS, TRAITS
 from wuxia_life.events import EVENT_BY_ID
 from wuxia_life.factions import (
     FACTION_NAMES,
@@ -26,6 +26,7 @@ def save_game(state: GameState, path: Path = SAVE_PATH) -> None:
         "pending_join_faction": state.pending_join_faction,
         "pending_choice_label": state.pending_choice_label,
         "subfaction_offer": list(state.subfaction_offer),
+        "stage": state.stage,
         "character": {
             "name": state.character.name,
             "spiritual_root": state.character.spiritual_root,
@@ -43,6 +44,7 @@ def save_game(state: GameState, path: Path = SAVE_PATH) -> None:
             "lifespan": state.character.lifespan,
             "log": list(state.character.log),
             "seen_event_ids": list(state.character.seen_event_ids),
+            "traits": list(state.character.traits),
         },
     }
     path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
@@ -70,6 +72,7 @@ def load_game(path: Path = SAVE_PATH) -> GameState | None:
         lifespan=character_data["lifespan"],
         log=list(character_data.get("log", [])),
         seen_event_ids=list(character_data.get("seen_event_ids", [])),
+        traits=list(character_data.get("traits", [])),
     )
     state = GameState(
         version=data.get("version", 1),
@@ -81,6 +84,7 @@ def load_game(path: Path = SAVE_PATH) -> GameState | None:
         pending_join_faction=data.get("pending_join_faction"),
         pending_choice_label=data.get("pending_choice_label"),
         subfaction_offer=list(data.get("subfaction_offer", [])),
+        stage=data.get("stage", 1),
     )
     _validate(state)
     return state
@@ -88,11 +92,14 @@ def load_game(path: Path = SAVE_PATH) -> GameState | None:
 
 def _validate(state: GameState) -> None:
     character = state.character
+    unknown_traits = [trait_id for trait_id in character.traits if trait_id not in TRAITS]
+    if unknown_traits:
+        raise ValueError(f"Unknown trait: {unknown_traits[0]}")
     if character.perk_id is not None and character.perk_id not in PERKS:
         raise ValueError(f"Unknown perk: {character.perk_id}")
     if character.art_id is not None and character.art_id not in ARTS:
         raise ValueError(f"Unknown art: {character.art_id}")
-    if state.phase not in {"perk_draft", "art_draft", "play"}:
+    if state.phase not in {"perk_draft", "art_draft", "faction", "play", "complete"}:
         raise ValueError(f"Unknown phase: {state.phase}")
     if state.phase in {"art_draft", "play"} and character.perk_id is None:
         raise ValueError("A life past birth needs a perk.")

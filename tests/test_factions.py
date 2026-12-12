@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 from wuxia_life.events import EVENT_BY_ID, visible_choices
-from wuxia_life.factions import assign_faction, format_faction
+from wuxia_life.factions import INVITATIONS, assign_faction, format_faction
 from wuxia_life.model import Character, GameState
 from wuxia_life.save import load_game, save_game
 
@@ -20,6 +20,14 @@ def _labels(event_id: str, character: Character) -> list[str]:
 
 
 class FactionTests(unittest.TestCase):
+    def test_faction_roads_open_on_a_stat_bar(self):
+        bars = {item.faction_id: item for item in INVITATIONS}
+        self.assertTrue(bars["civilian"].available(_life(qi=0, sense=0, body=0)))
+        self.assertFalse(bars["sect"].available(_life(qi=27)))
+        self.assertTrue(bars["sect"].available(_life(qi=28)))
+        self.assertFalse(bars["military"].available(_life(body=11)))
+        self.assertTrue(bars["merchant"].available(_life(sense=12)))
+
     def test_a_new_life_is_civilian(self):
         self.assertEqual(format_faction(_life()), "Civilian")
         self.assertIsNone(_life().subfaction_id)

@@ -51,6 +51,12 @@ class YearlyGainsTests(unittest.TestCase):
         fire_art = choice_gains(_child(art="crimson_sun"), follow)
         self.assertEqual(fire_art, Gains(qi=2))
 
+    def test_a_learned_trait_adds_one_to_its_stat(self):
+        character = _child(art="crimson_sun")
+        character.traits.append("still_breath")
+        follow = EVENT_BY_ID["opening_cycle"].choices[1]
+        self.assertEqual(choice_gains(character, follow).qi, 3)
+
     def test_health_cannot_fall_below_one(self):
         character = replace(_child(), health=1)
         apply_gains(character, Gains(health=-4, qi=-10))

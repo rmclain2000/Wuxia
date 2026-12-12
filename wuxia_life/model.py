@@ -21,6 +21,7 @@ class Character:
     lifespan: int = 60
     log: list[str] = field(default_factory=list)
     seen_event_ids: list[str] = field(default_factory=list)
+    traits: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -33,7 +34,8 @@ class GameState:
     pending_join_faction: str | None = None
     pending_choice_label: str | None = None
     subfaction_offer: list[str] = field(default_factory=list)
-    version: int = 1
+    stage: int = 1
+    version: int = 2
 
 
 @dataclass(frozen=True)

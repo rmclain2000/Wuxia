@@ -1,4 +1,4 @@
-"""Terminal loop: birth, the drafts, the years, and the save."""
+"""Twelve-year prologue: three stages a year, then a finished character."""
 
 from __future__ import annotations
 
@@ -14,12 +14,14 @@ from wuxia_life.content import (
     ARTS,
     BASE_LIFESPAN,
     DRAFT_SIZE,
+    FINAL_YEAR,
     PERKS,
-    QUIET_AFTER,
-    QUIET_BEFORE,
     ROOTS,
+    STAGES_PER_YEAR,
+    TRAITS,
 )
 from wuxia_life.factions import (
+    INVITATIONS,
     SUBFACTION_FACTIONS,
     affinity_label,
     assign_faction,
@@ -38,7 +40,6 @@ from wuxia_life.effects import (
 )
 from wuxia_life.events import (
     EVENT_BY_ID,
-    YOUTH_AGE_MAX,
     choice_text,
     pick_year_event,
     visible_choices,
@@ -88,7 +89,7 @@ def play(save_path: Path) -> None:
 
 def _new_life() -> GameState | None:
     print("WUXIA LIFE")
-    print("A mortal childhood. One perk. One art.")
+    print("Twelve years. Three turns in each. Then the real road.")
     print()
     name = ""
     while not name:
@@ -105,35 +106,60 @@ def _new_life() -> GameState | None:
 
 
 def _run(state: GameState, save_path: Path) -> None:
-    while True:
+    if state.phase == "complete":
+        _print_created(state.character)
+        return
+    while state.phase != "complete":
+        character = state.character
         if state.phase == "perk_draft":
             if not _draft_perk(state):
-                save_game(state, save_path)
-                print("Saved.")
+                _save_and_stop(state, save_path)
                 return
             state.phase = "play"
+            character.age = 1
+            state.stage = 1
             save_game(state, save_path)
+            continue
 
         if state.phase == "art_draft":
             if not _draft_art(state):
-                save_game(state, save_path)
-                print("Saved.")
+                _save_and_stop(state, save_path)
                 return
             state.phase = "play"
+            state.stage = 2
             save_game(state, save_path)
+            continue
 
-        character = state.character
-        if character.age == ART_AGE and character.art_id is None:
+        if state.phase == "faction":
+            if not _choose_faction(state):
+                _save_and_stop(state, save_path)
+                return
+            state.phase = "play"
+            state.stage = 2
+            save_game(state, save_path)
+            continue
+
+        if character.age > FINAL_YEAR:
+            state.phase = "complete"
+            break
+
+        if character.age == ART_AGE and state.stage == 1 and character.art_id is None:
             state.phase = "art_draft"
             state.art_offer = random.sample(list(ARTS), DRAFT_SIZE)
             save_game(state, save_path)
             continue
 
-        if not _play_year(state):
+        if character.age == FINAL_YEAR and state.stage == 1:
+            state.phase = "faction"
             save_game(state, save_path)
-            print("Saved.")
+            continue
+
+        if not _play_stage(state):
+            _save_and_stop(state, save_path)
             return
         save_game(state, save_path)
+
+    _print_created(state.character)
 
 
 def _draft_perk(state: GameState) -> bool:
@@ -141,8 +167,9 @@ def _draft_perk(state: GameState) -> bool:
     if len(state.perk_offer) != DRAFT_SIZE:
         state.perk_offer = random.sample(list(PERKS), DRAFT_SIZE)
     print()
+    print("The midwife says the root aloud. The room goes quiet around it.")
     print(f"{character.name} is born with a {character.spiritual_root} spiritual root.")
-    print("Three gifts mark this life. Choose one. It stays for the rest of this life.")
+    print("Three gifts are in the room. One of them stays.")
     print()
     for index, perk_id in enumerate(state.perk_offer, start=1):
         perk = PERKS[perk_id]
@@ -161,7 +188,7 @@ def _draft_perk(state: GameState) -> bool:
     character.perk_id = perk.id
     character.lifespan = BASE_LIFESPAN + perk.lifespan
     character.log.append(f"Birth. {character.spiritual_root} root. Perk: {perk.name}.")
-    print(f"You take {perk.name}.")
+    print(f"You take {perk.name}. It settles behind the ribs and does not leave.")
     return True
 
 
@@ -170,8 +197,9 @@ def _draft_art(state: GameState) -> bool:
     if len(state.art_offer) != DRAFT_SIZE:
         state.art_offer = random.sample(list(ARTS), DRAFT_SIZE)
     print()
-    print(f"Age {character.age}. A wandering cultivator watches {character.name} breathe,")
-    print("then unrolls three manuals. One of them will be this life's cultivation art.")
+    print("Year 8 opens on a stranger in the yard, waiting out the rain.")
+    print(f"A wandering cultivator watches {character.name} breathe,")
+    print("then unrolls three manuals. One of them will be this life's art.")
     print()
     for index, art_id in enumerate(state.art_offer, start=1):
         art = ARTS[art_id]
@@ -191,117 +219,132 @@ def _draft_art(state: GameState) -> bool:
     art = ARTS[state.art_offer[choice]]
     character.art_id = art.id
     character.log.append(f"Age {character.age}. Art: {art.name}.")
-    print(f"You accept {art.name}.")
+    print(f"You accept {art.name}. The stranger is gone before the tea cools.")
     return True
 
 
-def _play_year(state: GameState) -> bool:
-    if state.pending_join_faction:
-        event = EVENT_BY_ID[state.year_event_id]
-        chosen = _choice_by_label(event, state.pending_choice_label)
-        _print_status(state.character)
-        if not _choose_subfaction(state):
-            return False
-        return _complete_year(state, event, chosen)
-
+def _play_stage(state: GameState) -> bool:
     character = state.character
     event = _year_event(state)
     _print_status(character)
     print()
+    print(f"Year {character.age}, {_season(state.stage)}.")
+    if event is None:
+        print("The days pass without a story willing to stop for you.")
+        _advance_stage(state)
+        return True
 
-    chosen = None
-    fight = None
-    if event is not None:
-        art_name = ARTS[character.art_id].name if character.art_id else "your art"
-        choices = visible_choices(event, character)
-        print(event.title)
-        print(event.text.format(art=art_name, name=character.name, faction=format_faction(character)))
-        print()
-        for index, choice in enumerate(choices, start=1):
-            preview = choice_gains(character, choice)
-            print(f"{index}. {choice_text(choice)} ({_choice_preview(choice, preview)})")
-        print()
-        picked = _choose("Choose: ", len(choices))
-        if picked is None:
-            return False
-        chosen = choices[picked]
-        if chosen.encounter_id:
-            fight = _resolve_fight(character, chosen.encounter_id)
-            if fight is None:
-                return False
-        if _needs_subfaction(chosen):
-            _offer_subfactions(state, chosen)
-            if not _choose_subfaction(state):
-                return False
-        elif chosen.join_faction:
-            _announce_faction(character, chosen.join_faction, chosen.join_subfaction)
-
-    return _complete_year(state, event, chosen, fight)
-
-
-def _complete_year(state: GameState, event, chosen, fight: str | None = None) -> bool:
-    character = state.character
-    one_time = Gains()
-    event_line = ""
-    faction_line = ""
-    if chosen is not None:
-        one_time, event_line = _choice_outcome(character, chosen, fight)
-        if chosen.join_faction:
-            faction_line = format_faction(character)
-        if event.id not in character.seen_event_ids:
-            character.seen_event_ids.append(event.id)
-        state.year_event_id = None
-
-    yearly = yearly_gains(character)
-    scene = "" if event_line else _quiet_line(character)
-    if scene:
-        print(scene)
-    print(f"Tempering this year: {describe_gains(yearly)}")
-    if event_line:
-        if fight == "lost":
-            print("The moment itself: your side is defeated, so the reward is lost.")
-        else:
-            print(f"The moment itself: {describe_gains(one_time)}")
-    if faction_line and chosen is not None and chosen.join_faction:
-        print(f"Faction: {faction_line}")
-
-    apply_gains(character, add_gains(yearly, one_time))
-    print(
-        f"Now  Qi {character.qi}  Health {character.health}  "
-        f"Body {character.body}  Sense {character.sense}  Alchemy {character.alchemy}  "
-        f"Affinity {character.affinity:+d}"
-    )
-
-    if scene:
-        log = f"Age {character.age}. {scene} Tempering: {describe_gains(yearly)}."
-    else:
-        log = (
-            f"Age {character.age}. {event.title}. {event_line} "
-            f"({describe_gains(one_time)}). Tempering: {describe_gains(yearly)}."
-        )
-        if chosen is not None and chosen.join_faction:
-            log += f" Faction: {faction_line}."
-    character.log.append(log)
-
-    finished_age = character.age
-    character.age += 1
-    if finished_age == YOUTH_AGE_MAX:
-        print()
-        print("The village years end. From here, your faction and your affinity decide who will have you.")
+    art_name = ARTS[character.art_id].name if character.art_id else "your art"
+    choices = visible_choices(event, character)
+    print(event.title)
+    print(event.text.format(art=art_name, name=character.name, faction=format_faction(character)))
     print()
-    return _wait_next()
+    for index, choice in enumerate(choices, start=1):
+        preview = choice_gains(character, choice)
+        print(f"{index}. {choice_text(choice)} ({_choice_preview(choice, preview)})")
+    print()
+    picked = _choose("Choose: ", len(choices))
+    if picked is None:
+        return False
+    chosen = choices[picked]
+    fight = None
+    if chosen.encounter_id:
+        fight = _resolve_fight(character, chosen.encounter_id)
+        if fight is None:
+            return False
+    if _needs_subfaction(chosen):
+        _offer_subfactions(state, chosen.join_faction)
+        if not _choose_subfaction(state):
+            return False
+    elif chosen.join_faction:
+        _announce_faction(character, chosen.join_faction, None)
+
+    one_time, event_line = _choice_outcome(character, chosen, fight)
+    if fight == "lost":
+        print("You hit the ground. Whatever that choice promised leaves with the winner.")
+    elif chosen.after:
+        print(chosen.after)
+    print(f"The moment itself: {describe_gains(one_time)}")
+    apply_gains(character, one_time)
+    _learn_trait(character, chosen.learn)
+    if event.id not in character.seen_event_ids:
+        character.seen_event_ids.append(event.id)
+    state.year_event_id = None
+    character.log.append(
+        f"Year {character.age}, {_season(state.stage)}. {event.title}. {event_line} ({describe_gains(one_time)})."
+    )
+    _advance_stage(state)
+    return True
+
+
+def _advance_stage(state: GameState) -> None:
+    if state.stage < STAGES_PER_YEAR:
+        state.stage += 1
+        print()
+        return
+    character = state.character
+    yearly = yearly_gains(character)
+    print(f"The year turns. Tempering: {describe_gains(yearly)}.")
+    apply_gains(character, yearly)
+    character.log.append(f"Year {character.age} closes. Tempering: {describe_gains(yearly)}.")
+    if character.age == FINAL_YEAR:
+        state.phase = "complete"
+    else:
+        character.age += 1
+        state.stage = 1
+    print()
+
+
+def _choose_faction(state: GameState) -> bool:
+    if state.pending_join_faction:
+        return _choose_subfaction(state)
+    character = state.character
+    _print_status(character)
+    print()
+    print(f"Year {character.age}, {_season(1)}.")
+    print("Four roads have sent someone to the gate. They have compared notes.")
+    print("A road with a bar stays shut until your life can meet it.")
+    print()
+    for index, invitation in enumerate(INVITATIONS, start=1):
+        print(f"{index}. {format_faction(_preview_faction(invitation.faction_id))} ({invitation.requirement})")
+        print(f"   {invitation.pitch}")
+        if not invitation.available(character):
+            current = getattr(character, invitation.stat)
+            print(f"   Shut. Yours is {current}.")
+        print()
+    picked = _choose("Choose a road: ", len(INVITATIONS))
+    if picked is None:
+        return False
+    invitation = INVITATIONS[picked]
+    if not invitation.available(character):
+        print(f"That road is shut. It opens at {invitation.requirement}.")
+        print()
+        return _choose_faction(state)
+    if invitation.faction_id in SUBFACTION_FACTIONS:
+        state.pending_choice_label = invitation.faction_id
+        _offer_subfactions(state, invitation.faction_id)
+        if not _choose_subfaction(state):
+            return False
+    else:
+        _announce_faction(character, invitation.faction_id, None)
+    print(invitation.after)
+    character.log.append(f"Year 12. Faction: {format_faction(character)}.")
+    return True
+
+
+def _preview_faction(faction_id: str) -> Character:
+    return Character(name="", spiritual_root="Mixed", faction_id=faction_id)
 
 
 def _needs_subfaction(choice) -> bool:
-    return choice.join_faction in SUBFACTION_FACTIONS and not choice.join_subfaction
+    return choice.join_faction in SUBFACTION_FACTIONS
 
 
-def _offer_subfactions(state: GameState, choice) -> None:
-    if len(state.subfaction_offer) == DRAFT_SIZE and state.pending_join_faction == choice.join_faction:
+def _offer_subfactions(state: GameState, faction_id: str) -> None:
+    if len(state.subfaction_offer) == DRAFT_SIZE and state.pending_join_faction == faction_id:
         return
-    pool = [item.id for item in subfactions_for(choice.join_faction)]
-    state.pending_join_faction = choice.join_faction
-    state.pending_choice_label = choice.label
+    pool = [item.id for item in subfactions_for(faction_id)]
+    state.pending_join_faction = faction_id
     state.subfaction_offer = random.sample(pool, DRAFT_SIZE)
 
 
@@ -311,7 +354,7 @@ def _choose_subfaction(state: GameState) -> bool:
     options = [SUBFACTIONS[item_id] for item_id in state.subfaction_offer]
     noun = "sect" if state.pending_join_faction == "sect" else "house"
     print()
-    print(f"Three {noun}s will take your name. Choose one.")
+    print(f"The road splits. Three {noun}s will take a name, and only one can have yours.")
     print()
     for index, subfaction in enumerate(options, start=1):
         print(f"{index}. {subfaction.name}")
@@ -322,6 +365,7 @@ def _choose_subfaction(state: GameState) -> bool:
         return False
     chosen = options[picked]
     _announce_faction(state.character, state.pending_join_faction, chosen.id)
+    print(f"{chosen.summary} The seal they press is still warm.")
     state.pending_join_faction = None
     state.pending_choice_label = None
     state.subfaction_offer = []
@@ -346,30 +390,42 @@ def _year_event(state: GameState):
     if state.year_event_id:
         pending = EVENT_BY_ID.get(state.year_event_id)
         if pending is not None and pending.min_age <= character.age <= pending.max_age:
-            if not pending.requires_art or character.art_id:
+            if pending.stage in {None, state.stage} and (not pending.requires_art or character.art_id):
                 return pending
-    event = pick_year_event(character)
+    event = pick_year_event(character, stage=state.stage)
     state.year_event_id = None if event is None else event.id
     return event
 
 
-def _quiet_line(character: Character) -> str:
-    if character.art_id:
-        art_name = ARTS[character.art_id].name
-        years_with_art = character.age - ART_AGE
-        line = QUIET_AFTER[years_with_art % len(QUIET_AFTER)]
-        return line.format(art=art_name)
-    return QUIET_BEFORE.get(
-        character.age,
-        "You keep the same breath until the day is gone.",
-    )
+def _season(stage: int) -> str:
+    return {1: "Spring", 2: "High Summer", 3: "First Frost"}.get(stage, "the turning")
+
+
+def _learn_trait(character: Character, trait_id: str | None) -> None:
+    if not trait_id or trait_id in character.traits:
+        return
+    character.traits.append(trait_id)
+    trait = TRAITS[trait_id]
+    print(f"You pick up {trait.name}. {trait.summary}.")
+
+
+def _save_and_stop(state: GameState, save_path: Path) -> None:
+    save_game(state, save_path)
+    print("Saved.")
+
+
+def _print_created(character: Character) -> None:
+    print()
+    print("The prologue closes. What follows is not written yet.")
+    _print_status(character)
+    print()
 
 
 def _print_status(character: Character) -> None:
     perk = PERKS[character.perk_id].name if character.perk_id else "none"
     art = ARTS[character.art_id].name if character.art_id else "none"
     print()
-    print(f"Age {character.age}  |  {character.name}")
+    print(f"Year {character.age}  |  {character.name}")
     print(f"Root: {character.spiritual_root}    Perk: {perk}")
     print(f"Art: {art}    Lifespan: {character.lifespan}")
     print(f"Faction: {format_faction(character)}")
@@ -378,6 +434,9 @@ def _print_status(character: Character) -> None:
         f"Sense {character.sense}   Alchemy {character.alchemy}"
     )
     print(f"Affinity {character.affinity:+d}, {affinity_label(character.affinity)}")
+    if character.traits:
+        names = ", ".join(TRAITS[trait_id].name for trait_id in character.traits)
+        print(f"Traits: {names}")
     attack_names = ", ".join(attack.name for attack in attacks_for(character.art_id))
     print(f"Attacks: {attack_names}")
     for line in format_profile(combat_profile(character)):

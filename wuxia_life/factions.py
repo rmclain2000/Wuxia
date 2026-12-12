@@ -5,6 +5,7 @@ Civilian and Military stand alone. Merchant names a house. Sect names a sect.
 
 from dataclasses import dataclass
 
+from wuxia_life.content import STAT_LABELS
 from wuxia_life.model import Character
 
 
@@ -21,6 +22,34 @@ FACTION_NAMES = {
 }
 
 SUBFACTION_FACTIONS = (MERCHANT, SECT)
+
+
+@dataclass(frozen=True)
+class Invitation:
+    faction_id: str
+    pitch: str
+    after: str
+    stat: str | None = None
+    minimum: int = 0
+
+    def available(self, character: Character) -> bool:
+        return self.stat is None or getattr(character, self.stat) >= self.minimum
+
+    @property
+    def requirement(self) -> str:
+        return f"{STAT_LABELS[self.stat]} {self.minimum}+" if self.stat else "Open"
+
+
+INVITATIONS = (
+    Invitation(CIVILIAN, "Keep your own hours and answer to no master.",
+               "Grandmother slips the spare house key onto your cord. It fits beside your birth charm."),
+    Invitation(MERCHANT, "Learn the roads and the price of a promise.",
+               "Your first entry in the house ledger is a debt: one pair of traveling shoes.", "sense", 12),
+    Invitation(MILITARY, "Take a place on the wall.",
+               "The quartermaster turns your cuffs up twice. 'You'll grow into them.'", "body", 12),
+    Invitation(SECT, "Climb the mountain as an outer disciple.",
+               "A senior ties your sash. The knot takes one hand and three tries to undo.", "qi", 28),
+)
 
 
 # Affinity at or beyond these values is extreme. Negative is evil.

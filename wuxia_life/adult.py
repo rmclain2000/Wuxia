@@ -5,7 +5,7 @@ membership. Hostility events appear only at an extreme, when a faction that
 rejects that extreme is your own people or an outsider.
 """
 
-from wuxia_life.events import EventChoice, LifeEvent
+from wuxia_life.event_types import EventChoice, LifeEvent
 
 
 ADULT_EVENTS = (

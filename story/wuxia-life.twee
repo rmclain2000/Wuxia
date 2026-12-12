@@ -1,0 +1,1876 @@
+:: StoryTitle
+Wuxia Life
+
+:: StoryData
+{
+	"ifid": "B7E4A1C2-6D58-4F0A-9E33-1C8A5D27F04B",
+	"format": "SugarCube",
+	"format-version": "2.37.3",
+	"start": "Start",
+	"zoom": 1
+}
+
+:: StoryInit
+<<set $name to "">>
+<<set $root to "">>
+<<set $year to 0>>
+<<set $stage to 1>>
+<<set $qi to 0>>
+<<set $health to 8>>
+<<set $body to 0>>
+<<set $sense to 0>>
+<<set $alchemy to 0>>
+<<set $affinity to 0>>
+<<set $lifespan to 60>>
+<<set $perkId to "">>
+<<set $artId to "">>
+<<set $artName to "none">>
+<<set $factionId to "civilian">>
+<<set $subfactionId to "">>
+<<set $traits to []>>
+<<set $perkOffer to []>>
+<<set $artOffer to []>>
+<<set $subOffer to []>>
+<<set $phase to "play">>
+<<set $afterText to "">>
+<<set $gainLine to "">>
+<<set $learnedLine to "">>
+<<set $temperLine to "">>
+<<set $factionAfter to "">>
+<<set $factionAnnounce to "">>
+<<set $sealLine to "">>
+
+:: StoryCaption
+<div class="sheet">
+<div class="sheet-when"><<if passage() is "Tempering">>Year <<print $year - 1>> · the year turns<<elseif $year is 0>>Birth<<else>>Year $year · <<print setup.season($stage)>><</if>></div>
+<div class="sheet-name"><<if $name>>$name<<else>>…<</if>></div>
+<div class="sheet-row"><span>Root</span><span><<if $root>>$root<<else>>…<</if>></span></div>
+<div class="sheet-row"><span>Perk</span><span><<if $perkId>><<print setup.data.perks[$perkId].name>><<else>>none<</if>></span></div>
+<div class="sheet-row"><span>Art</span><span>$artName</span></div>
+<div class="sheet-row"><span>Faction</span><span><<print setup.factionLabel()>></span></div>
+<div class="sheet-row"><span>Lifespan</span><span>$lifespan</span></div>
+<div class="sheet-gap"></div>
+<div class="sheet-row"><span>Qi</span><span>$qi</span></div>
+<div class="sheet-row"><span>Health</span><span>$health</span></div>
+<div class="sheet-row"><span>Body</span><span>$body</span></div>
+<div class="sheet-row"><span>Sense</span><span>$sense</span></div>
+<div class="sheet-row"><span>Alchemy</span><span>$alchemy</span></div>
+<div class="sheet-row"><span>Affinity</span><span>$affinity <<print setup.affinityLabel($affinity)>></span></div>
+<<if $traits.length gt 0>>
+<div class="sheet-gap"></div>
+<div class="sheet-traits"><<print setup.traitLine()>></div>
+<</if>>
+</div>
+
+:: StoryJavaScript
+setup.data = {"perks":{"bone_forging":{"name":"Bone Forging Body","summary":"Your bones drink impact. Body cultivation is more effective, and a body art's body gain is doubled.","qi":0,"health":1,"body":2,"sense":0,"alchemy":0,"lifespan":0,"bodyArtMultiplier":2,"yearly":"Qi +1, Health +1, Body +2"},"spirit_well":{"name":"Open Spirit Well","summary":"Qi gathers whether you call it or not.","qi":3,"health":0,"body":0,"sense":1,"alchemy":0,"lifespan":0,"bodyArtMultiplier":1,"yearly":"Qi +4, Sense +1"},"cauldron_sense":{"name":"Cauldron Sense","summary":"You can smell a spoiled ingredient before it reaches the pot.","qi":1,"health":0,"body":0,"sense":0,"alchemy":2,"lifespan":0,"bodyArtMultiplier":1,"yearly":"Qi +2, Alchemy +2"},"long_pulse":{"name":"Long Pulse","summary":"Your lifespan sits deeper than your years.","qi":0,"health":1,"body":0,"sense":0,"alchemy":0,"lifespan":12,"bodyArtMultiplier":1,"yearly":"Qi +1, Health +1"},"clear_mind":{"name":"Clear Mind","summary":"Comprehension comes up through still water.","qi":1,"health":0,"body":0,"sense":2,"alchemy":0,"lifespan":0,"bodyArtMultiplier":1,"yearly":"Qi +2, Sense +2"},"fate_thread":{"name":"Red Fate Thread","summary":"Small blessings find you in every kind of training.","qi":1,"health":0,"body":1,"sense":1,"alchemy":1,"lifespan":0,"bodyArtMultiplier":1,"yearly":"Qi +2, Body +1, Sense +1, Alchemy +1"}},"perkIds":["bone_forging","spirit_well","cauldron_sense","long_pulse","clear_mind","fate_thread"],"arts":{"crimson_sun":{"name":"Crimson Sun Scripture","summary":"A harsh yang method. Qi surges, and the body runs hot.","element":"Fire","qi":4,"health":-1,"body":0,"sense":2,"alchemy":0},"earth_bone":{"name":"Profound Earth Bone Art","summary":"You cultivate by grinding bone against the weight of the earth.","element":"Earth","qi":1,"health":2,"body":3,"sense":0,"alchemy":0},"verdant_cauldron":{"name":"Verdant Cauldron Canon","summary":"Alchemy and breath share one root.","element":"Wood","qi":2,"health":1,"body":0,"sense":0,"alchemy":3},"white_tiger":{"name":"White Tiger Tempering","summary":"Metal qi is beaten into muscle and marrow.","element":"Metal","qi":1,"health":2,"body":2,"sense":0,"alchemy":0},"nine_nether":{"name":"Nine Nether Soul Method","summary":"Yin qi pools quickly. It does not love the living body.","element":"Water","qi":5,"health":-1,"body":0,"sense":1,"alchemy":0},"void_step":{"name":"Void Step Manual","summary":"Footwork and perception become the same art.","element":"Mixed","qi":2,"health":0,"body":0,"sense":3,"alchemy":0}},"artIds":["crimson_sun","earth_bone","verdant_cauldron","white_tiger","nine_nether","void_step"],"traits":{"keen_ear":{"name":"Keen Ear","stat":"sense","summary":"+1 Sense when a later choice raises it"},"sure_foot":{"name":"Sure Foot","stat":"body","summary":"+1 Body when a later choice raises it"},"steady_hands":{"name":"Steady Hands","stat":"alchemy","summary":"+1 Alchemy when a later choice raises it"},"still_breath":{"name":"Still Breath","stat":"qi","summary":"+1 Qi when a later choice raises it"}},"roots":["Fire","Water","Wood","Metal","Earth","Mixed"],"invitations":[{"id":"civilian","name":"Civilian","pitch":"Keep your own hours and answer to no master.","after":"Grandmother slips the spare house key onto your cord. It fits beside your birth charm.","stat":null,"minimum":0,"requirement":"Open"},{"id":"merchant","name":"Merchant","pitch":"Learn the roads and the price of a promise.","after":"Your first entry in the house ledger is a debt: one pair of traveling shoes.","stat":"sense","minimum":12,"requirement":"Sense 12+"},{"id":"military","name":"Military","pitch":"Take a place on the wall.","after":"The quartermaster turns your cuffs up twice. 'You'll grow into them.'","stat":"body","minimum":12,"requirement":"Body 12+"},{"id":"sect","name":"Sect","pitch":"Climb the mountain as an outer disciple.","after":"A senior ties your sash. The knot takes one hand and three tries to undo.","stat":"qi","minimum":28,"requirement":"Qi 28+"}],"subs":{"gold_abacus":{"name":"Gold Abacus House","summary":"Coin, grain, and careful books.","faction":"merchant"},"silk_relay":{"name":"Silk Relay House","summary":"Caravans and news from downriver.","faction":"merchant"},"salt_cart":{"name":"Salt Cart Compact","summary":"Heavy goods and the roads that carry them.","faction":"merchant"},"herb_stall":{"name":"Hundred Herb Stall","summary":"Medicines, roots, and the people who buy them.","faction":"merchant"},"azure_cloud":{"name":"Azure Cloud Sect","summary":"Sword qi and the high peaks.","faction":"sect"},"iron_bell":{"name":"Iron Bell Sect","summary":"Body tempering and the temple drums.","faction":"sect"},"quiet_pool":{"name":"Quiet Pool Sect","summary":"A still mind and hidden arts.","faction":"sect"},"crimson_furnace":{"name":"Crimson Furnace Sect","summary":"Fire, furnaces, and pills.","faction":"sect"},"white_marsh":{"name":"White Marsh Sect","summary":"Tracking, beasts, and the outer wilds.","faction":"sect"}},"houseIds":["gold_abacus","silk_relay","salt_cart","herb_stall"],"sectIds":["azure_cloud","iron_bell","quiet_pool","crimson_furnace","white_marsh"],"factionNames":{"civilian":"Civilian","merchant":"Merchant","military":"Military","sect":"Sect"},"schedule":{"1-1-any":"crib","1-2-any":"first_steps","1-3-any":"fever_night","3-1-any":"lost_woods","4-2-any":"herbalist","3-2-any":"shrine_dog","4-1-any":"bullies","5-2-any":"iron_dummy","5-1-any":"market_coin","10-1-any":"opening_cycle","8-2-any":"roof","8-3-any":"physician","9-1-any":"river","11-1-any":"recruiter","2-1-any":"naming_day","2-2-any":"rain_eaves","2-3-any":"lullaby","3-3-any":"mud_cakes","4-3-any":"kite_string","5-3-any":"fireflies","6-1-any":"threshing","6-2-any":"ghost_lantern","6-3-any":"lost_shoe","7-1-any":"school_ink","7-2-any":"ox_cart","7-3-any":"storm_cellar","9-2-any":"festival_drum","9-3-any":"night_copy","10-2-any":"sparring_post","10-3-any":"herb_slope","11-2-any":"bridge_market","11-3-any":"ancestor_cough","12-2-civilian":"civilian_road","12-2-merchant":"merchant_road","12-2-military":"military_road","12-2-sect":"sect_road","12-3-any":"farewell"},"events":[{"id":"crib","title":"The Crib","text":"You roll in your sleep and the crib rail does not catch you.","choices":[{"key":"crib:0","label":"Cry until someone lifts you.","after":"A quilt catches you. Two faces peer over its edge.","learn":"","qi":0,"health":-1,"body":0,"sense":1,"alchemy":0,"affinity":0,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"crib:1","label":"Go still and listen for footsteps.","after":"You learn the third board, which creaks only under Father.","learn":"keen_ear","qi":0,"health":0,"body":0,"sense":1,"alchemy":0,"affinity":0,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"crib:2","label":"Bone Forging Body: Tuck your chin and take the fall.","after":"The floorboard cracks. You laugh.","learn":"","qi":0,"health":0,"body":2,"sense":0,"alchemy":0,"affinity":0,"bonus":"","perkId":"bone_forging","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null}]},{"id":"first_steps","title":"First Steps","text":"Your legs decide they are finished with crawling.","choices":[{"key":"first_steps:0","label":"Stumble into the yard and fall often.","after":"The chickens scatter. Your knees remember the dirt.","learn":"","qi":0,"health":-1,"body":1,"sense":0,"alchemy":0,"affinity":0,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"first_steps:1","label":"Sit and watch how the chickens walk.","after":"You copy the pause before a step. Qi stirs once.","learn":"","qi":1,"health":0,"body":0,"sense":1,"alchemy":0,"affinity":0,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"first_steps:2","label":"Long Pulse: Keep toddling until the sun is gone.","after":"Grandmother finds you asleep on your feet.","learn":"","qi":0,"health":1,"body":1,"sense":0,"alchemy":0,"affinity":0,"bonus":"","perkId":"long_pulse","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null}]},{"id":"fever_night","title":"Fever Night","text":"A fever lights the cottage. Someone presses a bitter cup to your mouth.","choices":[{"key":"fever_night:0","label":"Let the fever burn itself out.","after":"By dawn the heat has gone somewhere deeper than the skin.","learn":"","qi":1,"health":-2,"body":0,"sense":0,"alchemy":0,"affinity":0,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"fever_night:1","label":"Swallow the brew.","after":"The bitterness stays in your teeth. The fever does not.","learn":"","qi":0,"health":1,"body":0,"sense":0,"alchemy":1,"affinity":0,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"fever_night:2","label":"Cauldron Sense: Push the spoiled brew away and chew a clean root.","after":"The root is sweet under the rot. You sleep.","learn":"","qi":0,"health":1,"body":0,"sense":0,"alchemy":2,"affinity":0,"bonus":"","perkId":"cauldron_sense","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"fever_night:3","label":"Open Spirit Well: Breathe until the heat becomes qi.","after":"The cup cools in someone else's hand.","learn":"","qi":2,"health":-1,"body":0,"sense":0,"alchemy":0,"affinity":0,"bonus":"","perkId":"spirit_well","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null}]},{"id":"lost_woods","title":"Lost in the Woods","text":"A game of hide-and-seek ends when the path behind you is gone.","choices":[{"key":"lost_woods:0","label":"Follow the creek downhill.","after":"The village smoke finds you before the path does.","learn":"","qi":0,"health":0,"body":1,"sense":1,"alchemy":0,"affinity":0,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"lost_woods:1","label":"Climb a tree and wait to be found.","after":"From up here, the missing turn is obvious.","learn":"keen_ear","qi":0,"health":0,"body":0,"sense":2,"alchemy":0,"affinity":0,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"lost_woods:2","label":"Clear Mind: Recall the turn you missed and walk it backward.","after":"The woods give the path back, one step at a time.","learn":"","qi":0,"health":0,"body":0,"sense":3,"alchemy":0,"affinity":0,"bonus":"","perkId":"clear_mind","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"lost_woods:3","label":"Red Fate Thread: A woodcutter was already looking for you.","after":"He puts a chestnut in your hand and does not scold you.","learn":"","qi":1,"health":0,"body":1,"sense":0,"alchemy":0,"affinity":0,"bonus":"","perkId":"fate_thread","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null}]},{"id":"herbalist","title":"The Herbalist's Basket","text":"A traveling herbalist lets you handle her basket of roots while she bargains.","choices":[{"key":"herbalist:0","label":"Sort every root carefully.","after":"She pays you with the name of the one that stops a cough.","learn":"steady_hands","qi":0,"health":0,"body":0,"sense":0,"alchemy":2,"affinity":0,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"herbalist:1","label":"Taste a bitter leaf she did not name.","after":"Your tongue goes numb. You will know that leaf forever.","learn":"","qi":0,"health":-1,"body":0,"sense":2,"alchemy":0,"affinity":0,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"herbalist:2","label":"Cauldron Sense: Name the spoiled root before she does.","after":"She throws it to the chickens and nods, once.","learn":"","qi":0,"health":0,"body":0,"sense":0,"alchemy":3,"affinity":0,"bonus":"","perkId":"cauldron_sense","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"herbalist:3","label":"Hundred Herb Stall: Buy the rare roots for the stall.","after":"The stall keeper wraps them as if they were already yours.","learn":"","qi":1,"health":0,"body":0,"sense":0,"alchemy":3,"affinity":0,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"herb_stall","requiresJoined":false,"minAffinity":null,"maxAffinity":null}]},{"id":"shrine_dog","title":"The Shrine Dog","text":"The dog at the village shrine stands up when you pass, and it is not wagging.","choices":[{"key":"shrine_dog:0","label":"Offer the bun in your hand.","after":"It takes the bun and leaves you the last bite.","learn":"","qi":1,"health":0,"body":0,"sense":0,"alchemy":0,"affinity":2,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"shrine_dog:1","label":"Back away without turning around.","after":"The growl stops at the shrine step. You do not.","learn":"","qi":0,"health":0,"body":1,"sense":1,"alchemy":0,"affinity":0,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"shrine_dog:2","label":"Open Spirit Well: Breathe until the dog sits.","after":"Its ears drop. The incense smoke leans with your breath.","learn":"","qi":2,"health":0,"body":0,"sense":1,"alchemy":0,"affinity":0,"bonus":"","perkId":"spirit_well","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null}]},{"id":"bullies","title":"The Lane","text":"Older children block the lane and want your shoes.","choices":[{"key":"bullies:0","label":"Fight for them.","after":"You keep one shoe. They keep the story, mostly.","learn":"","qi":0,"health":-1,"body":2,"sense":0,"alchemy":0,"affinity":-2,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"bullies:1","label":"Leave the shoes and run.","after":"Bare feet learn the lane faster than pride does.","learn":"sure_foot","qi":0,"health":0,"body":0,"sense":1,"alchemy":0,"affinity":0,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"bullies:2","label":"Bone Forging Body: Stand still. The blows do not bruise.","after":"They get bored before you do.","learn":"","qi":0,"health":1,"body":2,"sense":0,"alchemy":0,"affinity":0,"bonus":"","perkId":"bone_forging","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"bullies:3","label":"Clear Mind: Turn it into a dare they are afraid to take.","after":"The lane is empty before anyone throws a punch.","learn":"","qi":0,"health":0,"body":0,"sense":2,"alchemy":0,"affinity":0,"bonus":"","perkId":"clear_mind","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null}]},{"id":"iron_dummy","title":"The Iron Dummy","text":"Older children dare you to strike the iron dummy behind the militia yard.","choices":[{"key":"iron_dummy:0","label":"Hit it until your arms shake.","after":"The ringing stays in your wrists at supper.","learn":"","qi":0,"health":-1,"body":2,"sense":0,"alchemy":0,"affinity":0,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"iron_dummy:1","label":"Match your breath to the ringing.","after":"One clean strike answers you. The rest are noise.","learn":"still_breath","qi":2,"health":0,"body":0,"sense":1,"alchemy":0,"affinity":0,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"iron_dummy:2","label":"Bone Forging Body: Strike with the bone, not the fist.","after":"The dummy shifts on its post. The children go quiet.","learn":"","qi":0,"health":0,"body":3,"sense":0,"alchemy":0,"affinity":0,"bonus":"","perkId":"bone_forging","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null}]},{"id":"market_coin","title":"The Market Coin","text":"A coin shines in the mud between the cabbage stalls. Nobody is looking down.","choices":[{"key":"market_coin:0","label":"Return it to the stall keeper.","after":"He weighs it, then weighs you, and gives it back.","learn":"","qi":0,"health":0,"body":0,"sense":2,"alchemy":0,"affinity":4,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"market_coin:1","label":"Buy a meat bun and eat it fast.","after":"The grease is worth the looking-over-your-shoulder.","learn":"","qi":0,"health":1,"body":0,"sense":0,"alchemy":0,"affinity":-4,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"market_coin:2","label":"Red Fate Thread: The owner rewards you for bringing it back.","after":"A second coin was stuck to the first. He lets you keep it.","learn":"","qi":2,"health":0,"body":0,"sense":0,"alchemy":1,"affinity":0,"bonus":"","perkId":"fate_thread","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"market_coin:3","label":"Merchant: Pay with your house's chop and earn a favor.","after":"The keeper marks the debt in chalk, not in ink.","learn":"","qi":1,"health":0,"body":0,"sense":0,"alchemy":1,"affinity":0,"bonus":"","perkId":"","traitId":"","factionId":"merchant","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null}]},{"id":"opening_cycle","title":"Opening Cycle","text":"You attempt the opening cycle of $artName. The first page smells like ink and rain.","choices":[{"key":"opening_cycle:0","label":"Force the qi through.","after":"The cycle closes. Your nose bleeds onto the margin.","learn":"","qi":3,"health":-1,"body":0,"sense":0,"alchemy":0,"affinity":0,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"opening_cycle:1","label":"Follow only what the art makes easy.","after":"One line opens so wide the others can wait.","learn":"","qi":0,"health":0,"body":0,"sense":0,"alchemy":0,"affinity":0,"bonus":"art_best","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"opening_cycle:2","label":"Clear Mind: Read the difficult line until it opens.","after":"You read it backward. It was waiting for that.","learn":"","qi":1,"health":0,"body":0,"sense":2,"alchemy":0,"affinity":0,"bonus":"","perkId":"clear_mind","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"opening_cycle:3","label":"Open Spirit Well: Let the well under your ribs answer the cycle.","after":"The page warms. You did not light a lamp.","learn":"","qi":3,"health":0,"body":0,"sense":0,"alchemy":0,"affinity":0,"bonus":"","perkId":"spirit_well","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"opening_cycle:4","label":"Still Breath: Set the breath you learned as a child under the cycle.","after":"The difficult line rides that old breath and does not throw you.","learn":"","qi":2,"health":0,"body":0,"sense":1,"alchemy":0,"affinity":0,"bonus":"","perkId":"","traitId":"still_breath","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null}]},{"id":"roof","title":"Night on the Roof","text":"You take $artName onto the tiles, where the village cannot see you fail.","choices":[{"key":"roof:0","label":"Practice until the moon sets.","after":"A tile cracks under your heel. You keep the piece.","learn":"","qi":2,"health":-1,"body":0,"sense":0,"alchemy":0,"affinity":0,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"roof:1","label":"Climb down and sleep.","after":"The manual makes a better pillow than a teacher tonight.","learn":"","qi":0,"health":1,"body":0,"sense":0,"alchemy":0,"affinity":0,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"roof:2","label":"Bone Forging Body: Hold a horse stance on the ridge.","after":"The roof holds. So do you.","learn":"","qi":1,"health":0,"body":2,"sense":0,"alchemy":0,"affinity":0,"bonus":"","perkId":"bone_forging","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"roof:3","label":"Sure Foot: Trust the feet that learned the lane.","after":"You cross the ridge without counting the tiles.","learn":"","qi":0,"health":0,"body":1,"sense":2,"alchemy":0,"affinity":0,"bonus":"","perkId":"","traitId":"sure_foot","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null}]},{"id":"physician","title":"The Wandering Physician","text":"A physician sets her needles out on a cloth and does not tell you to leave.","choices":[{"key":"physician:0","label":"Watch her hands and remember them.","after":"She lets you thread one needle. Your hands shake, then stop.","learn":"","qi":0,"health":0,"body":0,"sense":1,"alchemy":2,"affinity":0,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"physician:1","label":"Offer your wrist to the needles.","after":"The ache leaves through a point you could not have found.","learn":"","qi":1,"health":1,"body":0,"sense":0,"alchemy":0,"affinity":0,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"physician:2","label":"Cauldron Sense: Point out the herb that does not belong.","after":"She bins it without looking up. 'Stay.'","learn":"","qi":0,"health":0,"body":0,"sense":0,"alchemy":3,"affinity":0,"bonus":"","perkId":"cauldron_sense","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"physician:3","label":"Steady Hands: Sort the cloth the way the herbalist taught you.","after":"The needles stop rolling. She notices.","learn":"","qi":1,"health":0,"body":0,"sense":0,"alchemy":2,"affinity":0,"bonus":"","perkId":"","traitId":"steady_hands","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null}]},{"id":"river","title":"The River Current","text":"The spring river is high. Someone dares the children to cross where the rope bridge broke.","choices":[{"key":"river:0","label":"Swim it.","after":"The far bank is mud. You are the first one on it.","learn":"","qi":0,"health":-1,"body":2,"sense":0,"alchemy":0,"affinity":0,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"river:1","label":"Walk the long bank instead.","after":"You arrive dry, and late, and right.","learn":"","qi":0,"health":0,"body":0,"sense":1,"alchemy":0,"affinity":2,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"river:2","label":"Long Pulse: Stay in the cold water until your breath is quiet.","after":"The current forgets you. You do not forget it.","learn":"","qi":0,"health":2,"body":1,"sense":0,"alchemy":0,"affinity":0,"bonus":"","perkId":"long_pulse","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"river:3","label":"Keen Ear: Cross on the stones only your ears marked.","after":"The others hear a splash. It is not you.","learn":"","qi":0,"health":0,"body":1,"sense":2,"alchemy":0,"affinity":0,"bonus":"","perkId":"","traitId":"keen_ear","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null}]},{"id":"recruiter","title":"The Recruiter's Glance","text":"A sect recruiter looks over the festival crowd and stops, briefly, on you. He is not offering a place. Not this year.","choices":[{"key":"recruiter:0","label":"Step forward and bow.","after":"He returns the bow, no deeper than manners require.","learn":"","qi":2,"health":0,"body":0,"sense":1,"alchemy":0,"affinity":0,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"recruiter:1","label":"Stay where you are.","after":"His eyes move on. Yours do not.","learn":"","qi":0,"health":0,"body":0,"sense":2,"alchemy":0,"affinity":0,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"recruiter:2","label":"Red Fate Thread: He remembers your face after the crowd moves on.","after":"A paper slip with a mountain's name finds your sleeve.","learn":"","qi":2,"health":0,"body":1,"sense":0,"alchemy":0,"affinity":0,"bonus":"","perkId":"fate_thread","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"recruiter:3","label":"Sect: Greet him as a disciple of your own sect.","after":"He asks who your senior is, and lets the question hang.","learn":"","qi":2,"health":0,"body":0,"sense":1,"alchemy":0,"affinity":0,"bonus":"","perkId":"","traitId":"","factionId":"sect","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null}]},{"id":"naming_day","title":"The Name","text":"They say your name over a bowl of millet. You are expected to answer, somehow.","choices":[{"key":"naming_day:0","label":"Repeat it until it fits.","after":"The bowl is empty. The name is not.","learn":"","qi":1,"health":0,"body":0,"sense":1,"alchemy":0,"affinity":0,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"naming_day:1","label":"Reach for the bowl instead.","after":"Grandmother laughs into her sleeve.","learn":"","qi":0,"health":1,"body":1,"sense":0,"alchemy":0,"affinity":0,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"naming_day:2","label":"Open Spirit Well: Hold the sound in your chest.","after":"The millet goes cold. The name stays warm.","learn":"","qi":2,"health":0,"body":0,"sense":0,"alchemy":0,"affinity":0,"bonus":"","perkId":"spirit_well","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null}]},{"id":"rain_eaves","title":"Under the Eaves","text":"Rain pins the village indoors. The drip off the eaves keeps a count.","choices":[{"key":"rain_eaves:0","label":"Count with it.","after":"You lose the number and find the rhythm.","learn":"keen_ear","qi":0,"health":0,"body":0,"sense":2,"alchemy":0,"affinity":0,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"rain_eaves:1","label":"Run the lane between drops.","after":"You are wet anyway. Your feet are not sorry.","learn":"sure_foot","qi":0,"health":0,"body":1,"sense":0,"alchemy":0,"affinity":0,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"rain_eaves:2","label":"Long Pulse: Stand in it until you stop shivering.","after":"The cold gives up before you do.","learn":"","qi":0,"health":2,"body":0,"sense":0,"alchemy":0,"affinity":0,"bonus":"","perkId":"long_pulse","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null}]},{"id":"lullaby","title":"The Old Song","text":"Grandmother's song has a line she never finishes. Tonight she waits to see if you will.","choices":[{"key":"lullaby:0","label":"Hum the missing line.","after":"She nods, as if the song had always ended there.","learn":"","qi":1,"health":0,"body":0,"sense":1,"alchemy":0,"affinity":0,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"lullaby:1","label":"Fall asleep in her lap.","after":"You dream of a road and do not tell her.","learn":"","qi":0,"health":1,"body":0,"sense":0,"alchemy":0,"affinity":0,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"lullaby:2","label":"Clear Mind: Ask what the line means.","after":"She says, 'Later,' which is its own kind of answer.","learn":"","qi":0,"health":0,"body":0,"sense":2,"alchemy":0,"affinity":0,"bonus":"","perkId":"clear_mind","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null}]},{"id":"mud_cakes","title":"Mud Cakes","text":"The ditch behind the bean rows is a kitchen, if nobody important is watching.","choices":[{"key":"mud_cakes:0","label":"Shape them until they hold.","after":"One survives the trip home. You eat the evidence.","learn":"steady_hands","qi":0,"health":0,"body":1,"sense":0,"alchemy":1,"affinity":0,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"mud_cakes:1","label":"Throw them at the scarecrow.","after":"It does not dodge. You start to wonder why.","learn":"","qi":0,"health":0,"body":2,"sense":0,"alchemy":0,"affinity":-1,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"mud_cakes:2","label":"Cauldron Sense: Smell which mud is sour.","after":"You pour that bucket out. The cakes stop smelling like a mistake.","learn":"","qi":0,"health":0,"body":0,"sense":0,"alchemy":2,"affinity":0,"bonus":"","perkId":"cauldron_sense","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null}]},{"id":"kite_string","title":"The Kite","text":"A paper kite is caught in the scholar tree. The string runs down into your hands.","choices":[{"key":"kite_string:0","label":"Climb for it.","after":"The kite is torn. The wind in the branches is not.","learn":"","qi":0,"health":0,"body":1,"sense":1,"alchemy":0,"affinity":0,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"kite_string:1","label":"Reel the string in and free the tail.","after":"It flies ten paces and dives into the beans. Everyone cheers.","learn":"","qi":0,"health":0,"body":0,"sense":2,"alchemy":0,"affinity":2,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"kite_string:2","label":"Clear Mind: See which branch will hold before you trust it.","after":"You come down with the kite and all your bones.","learn":"","qi":0,"health":0,"body":1,"sense":2,"alchemy":0,"affinity":0,"bonus":"","perkId":"clear_mind","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null}]},{"id":"fireflies","title":"Fireflies","text":"The bean flowers are full of lights. Someone says they are spirits. Someone else says they are not.","choices":[{"key":"fireflies:0","label":"Cup one and let it go.","after":"The light stays on your palm a moment longer than it should.","learn":"","qi":2,"health":0,"body":0,"sense":0,"alchemy":0,"affinity":2,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"fireflies:1","label":"Follow them to the ditch.","after":"You learn the dark between the lights.","learn":"","qi":0,"health":0,"body":1,"sense":1,"alchemy":0,"affinity":0,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"fireflies:2","label":"Open Spirit Well: Breathe when one lands on you.","after":"It leaves, and a little of the night stays.","learn":"still_breath","qi":2,"health":0,"body":0,"sense":0,"alchemy":0,"affinity":0,"bonus":"","perkId":"spirit_well","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null}]},{"id":"threshing","title":"Threshing","text":"The millet is down. Every child is a pair of hands, whether or not the hands are ready.","choices":[{"key":"threshing:0","label":"Swing until your shoulders burn.","after":"Your bundle is the messy one. It is also done.","learn":"","qi":0,"health":-1,"body":2,"sense":0,"alchemy":0,"affinity":0,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"threshing:1","label":"Watch the rhythm and join it.","after":"The flail stops fighting you on the twentieth swing.","learn":"still_breath","qi":0,"health":0,"body":1,"sense":1,"alchemy":0,"affinity":0,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"threshing:2","label":"Red Fate Thread: Work the row nobody wanted.","after":"They notice when it is finished, not while you are in it.","learn":"","qi":0,"health":0,"body":1,"sense":0,"alchemy":0,"affinity":3,"bonus":"","perkId":"fate_thread","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null}]},{"id":"ghost_lantern","title":"The Lantern","text":"A paper lantern walks the grave path with nobody holding it. The other children have already run.","choices":[{"key":"ghost_lantern:0","label":"Go see.","after":"A string of spider silk, and a draft. Your heart takes longer to agree.","learn":"","qi":1,"health":0,"body":0,"sense":2,"alchemy":0,"affinity":0,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"ghost_lantern:1","label":"Walk someone smaller home first.","after":"The lantern is gone when you look back. The child is not.","learn":"","qi":0,"health":0,"body":0,"sense":1,"alchemy":0,"affinity":4,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"ghost_lantern:2","label":"Keen Ear: Listen for the feet that are not there.","after":"There are none. You trust that, and go closer.","learn":"","qi":0,"health":0,"body":0,"sense":2,"alchemy":0,"affinity":0,"bonus":"","perkId":"","traitId":"keen_ear","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null}]},{"id":"lost_shoe","title":"One Shoe","text":"You come home with one shoe. The other is a story you will have to tell.","choices":[{"key":"lost_shoe:0","label":"Go back for it before dark.","after":"It is in the ditch, full of tadpoles and dignity.","learn":"","qi":0,"health":0,"body":1,"sense":1,"alchemy":0,"affinity":0,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"lost_shoe:1","label":"Tell the truth.","after":"Father looks at your foot, then at the sky, and lets it pass.","learn":"","qi":0,"health":0,"body":0,"sense":1,"alchemy":0,"affinity":2,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"lost_shoe:2","label":"Sure Foot: Make the walk barefoot on purpose.","after":"By the gate, the ground has started to make sense.","learn":"","qi":0,"health":0,"body":2,"sense":0,"alchemy":0,"affinity":0,"bonus":"","perkId":"","traitId":"sure_foot","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null}]},{"id":"school_ink","title":"The Borrowed Brush","text":"The village teacher lets the loud children leave. He leaves the ink open.","choices":[{"key":"school_ink:0","label":"Copy the character until it looks like his.","after":"Yours is uglier and, he says, alive.","learn":"","qi":1,"health":0,"body":0,"sense":2,"alchemy":0,"affinity":0,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"school_ink:1","label":"Draw the ox in the margin.","after":"He does not scold the ox.","learn":"","qi":0,"health":0,"body":0,"sense":1,"alchemy":0,"affinity":1,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"school_ink:2","label":"Clear Mind: Ask why this stroke is heavier.","after":"He makes you answer. You almost can.","learn":"","qi":1,"health":0,"body":0,"sense":2,"alchemy":0,"affinity":0,"bonus":"","perkId":"clear_mind","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null}]},{"id":"ox_cart","title":"The Ox Cart","text":"A cart loses a crate on the hill. The ox does not stop. The crate is still rolling.","choices":[{"key":"ox_cart:0","label":"Catch the crate.","after":"Melons, mostly. Your shoulder keeps one.","learn":"","qi":0,"health":-1,"body":2,"sense":0,"alchemy":0,"affinity":0,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"ox_cart:1","label":"Turn the ox before the bridge.","after":"It snorts in your face and, grudgingly, turns.","learn":"","qi":0,"health":0,"body":1,"sense":1,"alchemy":0,"affinity":3,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"ox_cart:2","label":"Bone Forging Body: Take the hit on the bone.","after":"The crate breaks. You do not.","learn":"","qi":0,"health":1,"body":2,"sense":0,"alchemy":0,"affinity":0,"bonus":"","perkId":"bone_forging","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null}]},{"id":"storm_cellar","title":"The Cellar","text":"Hail drives the village underground. Someone left a lamp and a crack in the door.","choices":[{"key":"storm_cellar:0","label":"Keep the lamp between the drafts.","after":"The flame ducks and stays. So does everyone else.","learn":"still_breath","qi":1,"health":0,"body":0,"sense":1,"alchemy":0,"affinity":0,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"storm_cellar:1","label":"Watch the hail and count.","after":"The largest stones are the last. You were right.","learn":"","qi":0,"health":0,"body":0,"sense":2,"alchemy":0,"affinity":0,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"storm_cellar:2","label":"Steady Hands: Sort the stored roots while you wait.","after":"Two are soft. You set them aside before they teach the rest.","learn":"","qi":0,"health":0,"body":0,"sense":0,"alchemy":2,"affinity":0,"bonus":"","perkId":"","traitId":"steady_hands","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null}]},{"id":"festival_drum","title":"The Festival Drum","text":"The year-gate festival needs hands on the drum. The militia drummer is late.","choices":[{"key":"festival_drum:0","label":"Keep the beat they already know.","after":"The dance survives you. That is the compliment.","learn":"","qi":0,"health":0,"body":1,"sense":1,"alchemy":0,"affinity":0,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"festival_drum:1","label":"Keen Ear: Add the rhythm from the eaves.","after":"People stumble, then find it. Auntie cries, which she denies.","learn":"","qi":1,"health":0,"body":0,"sense":2,"alchemy":0,"affinity":0,"bonus":"","perkId":"","traitId":"keen_ear","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"festival_drum:2","label":"Bone Forging Body: Hit it like the iron dummy.","after":"The drum complains. The crowd does not.","learn":"","qi":0,"health":0,"body":2,"sense":0,"alchemy":0,"affinity":0,"bonus":"","perkId":"bone_forging","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null}]},{"id":"night_copy","title":"By the Lamp","text":"Sleep is losing. $artName is not. The lamp smokes if you forget it.","choices":[{"key":"night_copy:0","label":"Copy one page cleanly.","after":"Your characters lean. The meaning does not.","learn":"","qi":1,"health":0,"body":0,"sense":1,"alchemy":0,"affinity":0,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"night_copy:1","label":"Practice the stance until the lamp gutters.","after":"Ash in the bowl. Heat in the legs.","learn":"","qi":1,"health":-1,"body":1,"sense":0,"alchemy":0,"affinity":0,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"night_copy:2","label":"Still Breath: Let the breath run under the words.","after":"You finish the page without relighting the lamp.","learn":"","qi":2,"health":0,"body":0,"sense":0,"alchemy":0,"affinity":0,"bonus":"","perkId":"","traitId":"still_breath","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null}]},{"id":"sparring_post","title":"The Post","text":"Behind the mill, someone has padded a post and told the youths it is a teacher.","choices":[{"key":"sparring_post:0","label":"Trade ten blows with it.","after":"It wins nine. The tenth is yours.","learn":"","qi":0,"health":-1,"body":2,"sense":0,"alchemy":0,"affinity":0,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"sparring_post:1","label":"Watch a stronger youth and steal one step.","after":"He notices, and shows you the step again, slower.","learn":"","qi":0,"health":0,"body":1,"sense":2,"alchemy":0,"affinity":0,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"sparring_post:2","label":"Answer from the art, not from pride.","after":"The padding splits. You apologize to it.","learn":"","qi":2,"health":0,"body":1,"sense":0,"alchemy":0,"affinity":0,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null}]},{"id":"herb_slope","title":"The High Slope","text":"A bitter flower the physician wants grows where the goats will not walk.","choices":[{"key":"herb_slope:0","label":"Climb and cut three stems.","after":"Your knees file a complaint. The basket does not.","learn":"","qi":0,"health":0,"body":1,"sense":0,"alchemy":2,"affinity":0,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"herb_slope:1","label":"Leave the patch and mark the path.","after":"She can find it tomorrow. So can you.","learn":"","qi":0,"health":0,"body":0,"sense":2,"alchemy":0,"affinity":2,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"herb_slope:2","label":"Steady Hands: Take only the stems that smell right.","after":"The physician weighs them and raises a brow.","learn":"","qi":0,"health":0,"body":0,"sense":0,"alchemy":3,"affinity":0,"bonus":"","perkId":"","traitId":"steady_hands","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null}]},{"id":"bridge_market","title":"Market on the Bridge","text":"A downriver trader spreads blades, thread, and rumors on the bridge planks.","choices":[{"key":"bridge_market:0","label":"Listen to the prices.","after":"A lie has a different weight than a number. You hear both.","learn":"","qi":0,"health":0,"body":0,"sense":2,"alchemy":1,"affinity":0,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"bridge_market:1","label":"Help a porter with the last crate.","after":"He tells you which road floods, and which sergeant looks away.","learn":"","qi":0,"health":0,"body":1,"sense":1,"alchemy":0,"affinity":2,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"bridge_market:2","label":"Steady Hands: Catch the short weight before he closes the lid.","after":"He smiles like a man who hoped someone would.","learn":"","qi":0,"health":0,"body":0,"sense":2,"alchemy":1,"affinity":0,"bonus":"","perkId":"","traitId":"steady_hands","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null}]},{"id":"ancestor_cough","title":"The Long Cough","text":"Grandfather's cough fills the ancestral hall. The incense is not helping.","choices":[{"key":"ancestor_cough:0","label":"Kneel and finish the rite.","after":"He waves you up before the incense is ash.","learn":"","qi":1,"health":0,"body":0,"sense":1,"alchemy":0,"affinity":3,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"ancestor_cough:1","label":"Fetch the physician's bitter packet.","after":"He drinks it and insults it, which means it is working.","learn":"","qi":0,"health":1,"body":0,"sense":0,"alchemy":2,"affinity":3,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"ancestor_cough:2","label":"Long Pulse: Sit the cough out with him.","after":"Neither of you speaks. The hall gets smaller, and kinder.","learn":"","qi":0,"health":1,"body":0,"sense":1,"alchemy":0,"affinity":0,"bonus":"","perkId":"long_pulse","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null}]},{"id":"civilian_road","title":"The Field Road","text":"You stayed. The village pretends not to be relieved, and feeds you anyway.","choices":[{"key":"civilian_road:0","label":"Take the dawn irrigation.","after":"The fields answer a steady hand better than a famous one.","learn":"","qi":0,"health":0,"body":1,"sense":0,"alchemy":0,"affinity":3,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"civilian_road:1","label":"Keep a night class for the small children.","after":"They leave with ink on their noses and your name said correctly.","learn":"","qi":0,"health":0,"body":0,"sense":2,"alchemy":0,"affinity":4,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"civilian_road:2","label":"Walk the boundary and remember who owns what.","after":"The markers have not moved. You have.","learn":"","qi":1,"health":0,"body":0,"sense":1,"alchemy":0,"affinity":0,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null}]},{"id":"merchant_road","title":"The First Ledger","text":"The house gives you a route, a wrap of samples, and a warning about smiling too early.","choices":[{"key":"merchant_road:0","label":"Count the samples twice.","after":"The second count saves you a lie you did not mean to tell.","learn":"","qi":0,"health":0,"body":0,"sense":1,"alchemy":1,"affinity":3,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"merchant_road:1","label":"Learn the driver's names before the goods.","after":"The road is shorter when someone on it likes you.","learn":"","qi":0,"health":0,"body":0,"sense":2,"alchemy":0,"affinity":2,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"merchant_road:2","label":"Keen Ear: Hear which crate is light.","after":"You flag it before the gate. The clerk owes you a quiet favor.","learn":"","qi":0,"health":0,"body":0,"sense":2,"alchemy":0,"affinity":0,"bonus":"","perkId":"","traitId":"keen_ear","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null}]},{"id":"military_road","title":"The First Watch","text":"The wall is colder than it looked from the lane. Your name is on a slate now.","choices":[{"key":"military_road:0","label":"Walk the full watch.","after":"Dawn finds you hoarse and still standing.","learn":"","qi":0,"health":0,"body":1,"sense":1,"alchemy":0,"affinity":2,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"military_road:1","label":"Drill until the sergeant stops correcting your feet.","after":"He stops. That is the whole praise.","learn":"","qi":0,"health":0,"body":2,"sense":0,"alchemy":0,"affinity":0,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"military_road:2","label":"Sure Foot: Hold the post in the wind.","after":"The others rotate. You find you do not need to.","learn":"","qi":0,"health":1,"body":1,"sense":0,"alchemy":0,"affinity":0,"bonus":"","perkId":"","traitId":"sure_foot","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null}]},{"id":"sect_road","title":"The Outer Court","text":"The mountain takes your old shoes at the gate and issues you silence.","choices":[{"key":"sect_road:0","label":"Sweep the court before anyone asks.","after":"A senior steps over the wet stones and says nothing, which is permission.","learn":"","qi":1,"health":0,"body":0,"sense":0,"alchemy":0,"affinity":3,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"sect_road:1","label":"Copy the first posture until the bell.","after":"Your legs shake. The posture does not.","learn":"","qi":1,"health":0,"body":1,"sense":0,"alchemy":0,"affinity":0,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"sect_road:2","label":"Still Breath: Set your old breath under the new one.","after":"The instructor pauses, then moves on. You were not wrong.","learn":"","qi":2,"health":0,"body":0,"sense":0,"alchemy":0,"affinity":0,"bonus":"","perkId":"","traitId":"still_breath","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null}]},{"id":"farewell","title":"The Last Morning","text":"Twelve years fit in one bundle. The road past the gate is finally for you.","choices":[{"key":"farewell:0","label":"Bow to the house and go.","after":"Grandmother ties the bundle twice. The second knot is the one that matters.","learn":"","qi":0,"health":0,"body":0,"sense":1,"alchemy":0,"affinity":2,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"farewell:1","label":"Leave a practice page on the altar.","after":"The ink is still wet when you reach the gate.","learn":"","qi":2,"health":0,"body":0,"sense":0,"alchemy":0,"affinity":2,"bonus":"","perkId":"","traitId":"","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"farewell:2","label":"Keen Ear: Touch the shrine dog's head on the way out.","after":"It lets you. That is new.","learn":"","qi":1,"health":0,"body":0,"sense":0,"alchemy":0,"affinity":3,"bonus":"","perkId":"","traitId":"keen_ear","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null},{"key":"farewell:3","label":"Sure Foot: Run the lane once, for the feet that grew up on it.","after":"You do not fall. You do not look back until the turn.","learn":"","qi":0,"health":0,"body":1,"sense":0,"alchemy":0,"affinity":0,"bonus":"","perkId":"","traitId":"sure_foot","factionId":"","subfactionId":"","requiresJoined":false,"minAffinity":null,"maxAffinity":null}]}],"lifespan":60};
+
+setup.rollBirth = function () {
+	var data = setup.data;
+	State.variables.root = data.roots[Math.floor(Math.random() * data.roots.length)];
+	State.variables.perkOffer = setup.sample(data.perkIds, 3);
+};
+
+setup.sample = function (ids, count) {
+	var pool = ids.slice();
+	for (var i = pool.length - 1; i > 0; i--) {
+		var j = Math.floor(Math.random() * (i + 1));
+		var hold = pool[i];
+		pool[i] = pool[j];
+		pool[j] = hold;
+	}
+	return pool.slice(0, count);
+};
+
+setup.season = function (stage) {
+	return {1: "Spring", 2: "High Summer", 3: "First Frost"}[stage] || "";
+};
+
+setup.factionLabel = function () {
+	var v = State.variables;
+	var name = setup.data.factionNames[v.factionId] || "Civilian";
+	if (v.subfactionId && setup.data.subs[v.subfactionId]) {
+		return name + ", " + setup.data.subs[v.subfactionId].name;
+	}
+	return name;
+};
+
+setup.affinityLabel = function (value) {
+	if (value >= 60) return "Righteous";
+	if (value >= 20) return "Kind";
+	if (value > -20) return "Neutral";
+	if (value > -60) return "Cruel";
+	return "Villainous";
+};
+
+setup.traitLine = function () {
+	return State.variables.traits.map(function (id) {
+		return setup.data.traits[id].name;
+	}).join(", ");
+};
+
+setup.esc = function (text) {
+	return String(text)
+		.replace(/&/g, "&amp;")
+		.replace(/</g, "&lt;")
+		.replace(/>/g, "&gt;");
+};
+
+setup.perkCard = function (id) {
+	var perk = setup.data.perks[id];
+	var extra = perk.lifespan ? " Lifespan +" + perk.lifespan + "." : "";
+	return '<div class="offer-name">' + setup.esc(perk.name) + "</div>"
+		+ '<div class="offer-text">' + setup.esc(perk.summary) + "</div>"
+		+ '<div class="hint">Each year: ' + setup.esc(perk.yearly) + "." + extra + "</div>";
+};
+
+setup.artCard = function (id) {
+	var art = setup.data.arts[id];
+	var v = State.variables;
+	var line = setup.describe(setup.yearlyAmounts(v.perkId, id, v.root));
+	var notes = [];
+	var perk = setup.data.perks[v.perkId];
+	if (perk.bodyArtMultiplier > 1 && art.body) {
+		notes.push(perk.name + " multiplies this art's body gain by " + perk.bodyArtMultiplier + ".");
+	}
+	if (v.root === "Mixed" || v.root === art.element) {
+		notes.push("Your " + v.root + " root adds +1 Qi with this art.");
+	}
+	var note = notes.length ? '<div class="hint">' + setup.esc(notes.join(" ")) + "</div>" : "";
+	return '<div class="offer-name">' + setup.esc(art.name) + "</div>"
+		+ '<div class="offer-text">' + setup.esc(art.summary) + "</div>"
+		+ '<div class="hint">' + setup.esc(art.element) + ". Each year, with your gift: " + setup.esc(line) + ".</div>"
+		+ note;
+};
+
+setup.yearlyAmounts = function (perkId, artId, root) {
+	var perk = setup.data.perks[perkId];
+	var art = artId ? setup.data.arts[artId] : null;
+	var artBody = art ? art.body : 0;
+	if (artBody) artBody *= perk.bodyArtMultiplier;
+	var qi = 1 + perk.qi + (art ? art.qi : 0);
+	if (art && (root === "Mixed" || root === art.element)) qi += 1;
+	return {
+		qi: qi,
+		health: perk.health + (art ? art.health : 0),
+		body: perk.body + artBody,
+		sense: perk.sense + (art ? art.sense : 0),
+		alchemy: perk.alchemy + (art ? art.alchemy : 0),
+		affinity: 0
+	};
+};
+
+setup.bestStat = function (artId) {
+	var art = setup.data.arts[artId];
+	var names = ["qi", "health", "body", "sense", "alchemy"];
+	var best = names[0];
+	var bestVal = art[best];
+	for (var i = 1; i < names.length; i++) {
+		if (art[names[i]] > bestVal) {
+			bestVal = art[names[i]];
+			best = names[i];
+		}
+	}
+	return best;
+};
+
+setup.resolve = function (raw) {
+	var gains = {
+		qi: raw.qi || 0,
+		health: raw.health || 0,
+		body: raw.body || 0,
+		sense: raw.sense || 0,
+		alchemy: raw.alchemy || 0,
+		affinity: raw.affinity || 0
+	};
+	if (raw.bonus === "art_best") {
+		gains[setup.bestStat(State.variables.artId)] += 2;
+	}
+	State.variables.traits.forEach(function (id) {
+		var stat = setup.data.traits[id].stat;
+		if (gains[stat] > 0) gains[stat] += 1;
+	});
+	return gains;
+};
+
+setup.preview = function (raw) {
+	return setup.describe(setup.resolve(raw));
+};
+
+setup.describe = function (gains) {
+	var labels = {qi: "Qi", health: "Health", body: "Body", sense: "Sense", alchemy: "Alchemy"};
+	var parts = [];
+	["qi", "health", "body", "sense", "alchemy"].forEach(function (name) {
+		var value = gains[name] || 0;
+		if (!value) return;
+		parts.push(labels[name] + " " + (value > 0 ? "+" : "") + value);
+	});
+	if (gains.affinity) {
+		parts.push("Affinity " + (gains.affinity > 0 ? "+" : "") + gains.affinity);
+	}
+	return parts.length ? parts.join(", ") : "no change";
+};
+
+setup.apply = function (gains) {
+	var v = State.variables;
+	v.qi = Math.max(0, v.qi + (gains.qi || 0));
+	v.health = Math.max(1, v.health + (gains.health || 0));
+	v.body = Math.max(0, v.body + (gains.body || 0));
+	v.sense = Math.max(0, v.sense + (gains.sense || 0));
+	v.alchemy = Math.max(0, v.alchemy + (gains.alchemy || 0));
+	v.affinity = Math.max(-100, Math.min(100, v.affinity + (gains.affinity || 0)));
+};
+
+setup.choose = function (raw, key) {
+	var meta = setup.line(key);
+	var gains = setup.resolve(raw);
+	setup.apply(gains);
+	var v = State.variables;
+	v.afterText = meta.after || "";
+	v.gainLine = setup.describe(gains);
+	v.learnedLine = "";
+	if (meta.learn && v.traits.indexOf(meta.learn) < 0) {
+		v.traits.push(meta.learn);
+		var trait = setup.data.traits[meta.learn];
+		v.learnedLine = "You pick up " + trait.name + ". " + trait.summary + ".";
+	}
+};
+
+setup.line = function (key) {
+	var found = null;
+	setup.data.events.some(function (event) {
+		return event.choices.some(function (choice) {
+			if (choice.key === key) {
+				found = choice;
+				return true;
+			}
+			return false;
+		});
+	});
+	return found || {after: "", learn: ""};
+};
+
+setup.takePerk = function (id) {
+	var v = State.variables;
+	v.perkId = id;
+	v.lifespan = setup.data.lifespan + setup.data.perks[id].lifespan;
+	v.year = 1;
+	v.stage = 1;
+};
+
+setup.takeArt = function (id) {
+	State.variables.artId = id;
+	State.variables.artName = setup.data.arts[id].name;
+};
+
+setup.ensureArtOffer = function () {
+	if (!State.variables.artOffer || State.variables.artOffer.length !== 3) {
+		State.variables.artOffer = setup.sample(setup.data.artIds, 3);
+	}
+};
+
+setup.roadOpen = function (stat, minimum) {
+	if (!stat) return true;
+	return State.variables[stat] >= minimum;
+};
+
+setup.chooseRoad = function (id) {
+	var invite = setup.data.invitations.filter(function (item) { return item.id === id; })[0];
+	var v = State.variables;
+	v.factionAfter = invite.after;
+	v.factionAnnounce = "";
+	v.sealLine = "";
+	if (id === "merchant" || id === "sect") {
+		var pool = id === "merchant" ? setup.data.houseIds : setup.data.sectIds;
+		v.subOffer = setup.sample(pool, 3);
+		v.pendingFaction = id;
+		return id === "merchant" ? "HousePick" : "SectPick";
+	}
+	setup.commitFaction(id, "");
+	return "FactionAfter";
+};
+
+setup.commitFaction = function (factionId, subId) {
+	var v = State.variables;
+	var before = setup.factionLabel();
+	v.factionId = factionId;
+	v.subfactionId = subId || "";
+	var after = setup.factionLabel();
+	v.factionAnnounce = before === after ? "" : "You are now " + after + ".";
+	if (subId) {
+		v.sealLine = setup.data.subs[subId].summary + " The seal they press is still warm.";
+	} else {
+		v.sealLine = "";
+	}
+	v.stage = 2;
+};
+
+setup.passageFor = function () {
+	var v = State.variables;
+	if (v.year === 8 && v.stage === 1) return "ArtDraft";
+	if (v.year === 12 && v.stage === 1) return "FactionGate";
+	var key = v.year + "-" + v.stage + "-" + v.factionId;
+	var any = v.year + "-" + v.stage + "-any";
+	return setup.data.schedule[key] || setup.data.schedule[any];
+};
+
+setup.advance = function () {
+	var v = State.variables;
+	if (v.stage < 3) {
+		v.stage += 1;
+		v.phase = "play";
+		return;
+	}
+	var gains = setup.yearlyAmounts(v.perkId, v.artId, v.root);
+	v.temperLine = setup.describe(gains);
+	setup.apply(gains);
+	if (v.year >= 12) {
+		v.phase = "done";
+		return;
+	}
+	v.year += 1;
+	v.stage = 1;
+	v.phase = "tempered";
+};
+
+$(document).on(":passageend", function () {
+	if (typeof Save !== "undefined" && Save.autosave) Save.autosave.save();
+});
+
+:: StoryStylesheet
+body {
+	background: #f4ecdc;
+	color: #2a231b;
+}
+#story {
+	margin-left: 22.5em;
+}
+#passages {
+	max-width: 38em;
+	font-size: 1.12rem;
+	line-height: 1.55;
+}
+#ui-bar {
+	width: 20.5em;
+	background: #241c16;
+	border-right: 1px solid #3c3128;
+}
+#ui-bar-body {
+	color: #f6edd9;
+}
+#story-caption {
+	color: #f6edd9;
+}
+#story-caption .sheet-when {
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	font-size: 0.78rem;
+	color: #d7c4a4;
+	margin-bottom: 0.35em;
+}
+#story-caption .sheet-name {
+	font-size: 1.25rem;
+	margin-bottom: 0.7em;
+}
+#story-caption .sheet-row {
+	display: flex;
+	justify-content: space-between;
+	gap: 1em;
+	font-size: 0.92rem;
+	padding: 0.12em 0;
+	border-bottom: 1px solid rgba(246, 237, 217, 0.12);
+}
+#story-caption .sheet-gap {
+	height: 0.7em;
+}
+#story-caption .sheet-traits {
+	font-size: 0.92rem;
+	line-height: 1.4;
+	color: #f0d7a2;
+}
+.scene-title {
+	font-size: 1.35rem;
+	margin: 0 0 0.6em;
+}
+.offer, .choice, .road {
+	margin: 1em 0 1.15em;
+}
+.offer-name, .road-name {
+	font-weight: 600;
+}
+.hint, .shut {
+	color: #6f6254;
+	font-size: 0.95rem;
+}
+.shut {
+	color: #8a4030;
+}
+#ui-bar .hint, #ui-bar .shut {
+	color: inherit;
+}
+a.link-internal {
+	color: #8a3418;
+	font-weight: 600;
+}
+#passages .choice a, #passages .offer a, #passages .road a {
+	display: inline-block;
+	margin-top: 0.25em;
+}
+
+:: Start
+What name will this life answer to?
+
+<<textbox "$name" "" autofocus>>
+
+<<link "That is the name">>
+<<run setup.rollBirth()>>
+<<if !$name or !$name.trim()>>
+<<set $name to "Nameless">>
+<</if>>
+<<goto "Birth">>
+<</link>>
+
+:: Stage
+<<set $phase to "play">>
+<<set _next to setup.passageFor()>>
+<<goto _next>>
+
+:: Outcome
+<<if $afterText>>$afterText
+
+<</if>>The moment itself: $gainLine
+<<if $learnedLine>>
+
+$learnedLine<</if>>
+
+[[Continue|Advance]]
+
+:: Advance
+<<run setup.advance()>>
+<<if $phase is "done">>
+<<goto "Epilogue">>
+<<elseif $phase is "tempered">>
+<<goto "Tempering">>
+<<else>>
+<<goto "Stage">>
+<</if>>
+
+:: Tempering
+The year turns. Tempering: $temperLine.
+
+[[Continue|Stage]]
+
+:: Epilogue
+The year turns. Tempering: $temperLine.
+
+The prologue closes. What follows is not written yet. The margin keeps the life you made.
+
+:: PerkTaken
+You take <<print setup.data.perks[$perkId].name>>. It settles behind the ribs and does not leave.
+
+[[Continue|Stage]]
+
+:: ArtTaken
+You accept $artName. The stranger is gone before the tea cools.
+
+[[Continue|Advance]]
+
+:: FactionAfter
+<<if $factionAnnounce>>$factionAnnounce
+
+<</if>><<if $sealLine>>$sealLine
+
+<</if>>$factionAfter
+
+[[Continue|Stage]]
+
+:: Birth
+The midwife says the root aloud. The room goes quiet around it.
+
+$name is born with a $root spiritual root.
+
+Three gifts are in the room. One of them stays.
+
+<<for _i to 0; _i lt $perkOffer.length; _i++>>
+<<set _id to $perkOffer[_i]>>
+<div class="offer">\
+<<print setup.perkCard(_id)>>\
+<<capture _id>>\
+<<link "Take this gift">>\
+<<run setup.takePerk(_id)>>\
+<<goto "PerkTaken">>\
+<</link>>\
+<</capture>>\
+</div>
+<</for>>
+
+:: ArtDraft
+<<run setup.ensureArtOffer()>>
+Year 8 opens on a stranger in the yard, waiting out the rain.
+
+A wandering cultivator watches $name breathe, then unrolls three manuals. One of them will be this life's art.
+
+<<for _i to 0; _i lt $artOffer.length; _i++>>
+<<set _id to $artOffer[_i]>>
+<div class="offer">\
+<<print setup.artCard(_id)>>\
+<<capture _id>>\
+<<link "Accept this art">>\
+<<run setup.takeArt(_id)>>\
+<<goto "ArtTaken">>\
+<</link>>\
+<</capture>>\
+</div>
+<</for>>
+
+:: FactionGate
+Four roads have sent someone to the gate. They have compared notes.
+
+A road with a bar stays shut until your life can meet it.
+
+<div class="road">\
+<div class="road-name">Open · Civilian</div>\
+<div class="offer-text">Keep your own hours and answer to no master.</div>\
+<<if setup.roadOpen("", 0)>>\
+<<link "Take this road">>\
+<<set _road to setup.chooseRoad("civilian")>>\
+<<goto _road>>\
+<</link>>\
+<</if>>\
+</div>
+<div class="road">\
+<div class="road-name">Sense 12+ · Merchant</div>\
+<div class="offer-text">Learn the roads and the price of a promise.</div>\
+<<if setup.roadOpen("sense", 12)>>\
+<<link "Take this road">>\
+<<set _road to setup.chooseRoad("merchant")>>\
+<<goto _road>>\
+<</link>>\
+<<else>>\
+<div class="shut">Shut. Sense 12+. Yours is $sense.</div>\
+<</if>>\
+</div>
+<div class="road">\
+<div class="road-name">Body 12+ · Military</div>\
+<div class="offer-text">Take a place on the wall.</div>\
+<<if setup.roadOpen("body", 12)>>\
+<<link "Take this road">>\
+<<set _road to setup.chooseRoad("military")>>\
+<<goto _road>>\
+<</link>>\
+<<else>>\
+<div class="shut">Shut. Body 12+. Yours is $body.</div>\
+<</if>>\
+</div>
+<div class="road">\
+<div class="road-name">Qi 28+ · Sect</div>\
+<div class="offer-text">Climb the mountain as an outer disciple.</div>\
+<<if setup.roadOpen("qi", 28)>>\
+<<link "Take this road">>\
+<<set _road to setup.chooseRoad("sect")>>\
+<<goto _road>>\
+<</link>>\
+<<else>>\
+<div class="shut">Shut. Qi 28+. Yours is $qi.</div>\
+<</if>>\
+</div>
+
+:: HousePick
+The road splits. Three houses will take a name, and only one can have yours.
+
+<<for _i to 0; _i lt $subOffer.length; _i++>>
+<<set _id to $subOffer[_i]>>
+<div class="offer">\
+<div class="offer-name"><<print setup.data.subs[_id].name>></div>\
+<div class="offer-text"><<print setup.data.subs[_id].summary>></div>\
+<<capture _id>>\
+<<link "Sign with them">>\
+<<run setup.commitFaction("merchant", _id)>>\
+<<goto "FactionAfter">>\
+<</link>>\
+<</capture>>\
+</div>
+<</for>>
+
+:: SectPick
+The road splits. Three sects will take a name, and only one can have yours.
+
+<<for _i to 0; _i lt $subOffer.length; _i++>>
+<<set _id to $subOffer[_i]>>
+<div class="offer">\
+<div class="offer-name"><<print setup.data.subs[_id].name>></div>\
+<div class="offer-text"><<print setup.data.subs[_id].summary>></div>\
+<<capture _id>>\
+<<link "Climb with them">>\
+<<run setup.commitFaction("sect", _id)>>\
+<<goto "FactionAfter">>\
+<</link>>\
+<</capture>>\
+</div>
+<</for>>
+
+:: crib
+<div class="scene-title">The Crib</div>
+
+You roll in your sleep and the crib rail does not catch you.
+
+<div class="choice">\
+<<set _c0 to {qi:0, health:-1, body:0, sense:1, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label0 to setup.line("crib:0").label>>\
+<<link _label0>>\
+<<run setup.choose(_c0, "crib:0")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+</div>
+<div class="choice">\
+<<set _c1 to {qi:0, health:0, body:0, sense:1, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label1 to setup.line("crib:1").label>>\
+<<link _label1>>\
+<<run setup.choose(_c1, "crib:1")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c1)>><<if setup.line("crib:1").learn>> · learn <<print setup.data.traits[setup.line("crib:1").learn].name>><</if>>)</span>\
+</div>
+<<if $perkId is "bone_forging">>
+<div class="choice">\
+<<set _c2 to {qi:0, health:0, body:2, sense:0, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label2 to setup.line("crib:2").label>>\
+<<link _label2>>\
+<<run setup.choose(_c2, "crib:2")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+</div>
+<</if>>
+:: first_steps
+<div class="scene-title">First Steps</div>
+
+Your legs decide they are finished with crawling.
+
+<div class="choice">\
+<<set _c0 to {qi:0, health:-1, body:1, sense:0, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label0 to setup.line("first_steps:0").label>>\
+<<link _label0>>\
+<<run setup.choose(_c0, "first_steps:0")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+</div>
+<div class="choice">\
+<<set _c1 to {qi:1, health:0, body:0, sense:1, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label1 to setup.line("first_steps:1").label>>\
+<<link _label1>>\
+<<run setup.choose(_c1, "first_steps:1")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+</div>
+<<if $perkId is "long_pulse">>
+<div class="choice">\
+<<set _c2 to {qi:0, health:1, body:1, sense:0, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label2 to setup.line("first_steps:2").label>>\
+<<link _label2>>\
+<<run setup.choose(_c2, "first_steps:2")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+</div>
+<</if>>
+:: fever_night
+<div class="scene-title">Fever Night</div>
+
+A fever lights the cottage. Someone presses a bitter cup to your mouth.
+
+<div class="choice">\
+<<set _c0 to {qi:1, health:-2, body:0, sense:0, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label0 to setup.line("fever_night:0").label>>\
+<<link _label0>>\
+<<run setup.choose(_c0, "fever_night:0")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+</div>
+<div class="choice">\
+<<set _c1 to {qi:0, health:1, body:0, sense:0, alchemy:1, affinity:0, bonus:""}>>\
+<<set _label1 to setup.line("fever_night:1").label>>\
+<<link _label1>>\
+<<run setup.choose(_c1, "fever_night:1")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+</div>
+<<if $perkId is "cauldron_sense">>
+<div class="choice">\
+<<set _c2 to {qi:0, health:1, body:0, sense:0, alchemy:2, affinity:0, bonus:""}>>\
+<<set _label2 to setup.line("fever_night:2").label>>\
+<<link _label2>>\
+<<run setup.choose(_c2, "fever_night:2")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+</div>
+<</if>>
+<<if $perkId is "spirit_well">>
+<div class="choice">\
+<<set _c3 to {qi:2, health:-1, body:0, sense:0, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label3 to setup.line("fever_night:3").label>>\
+<<link _label3>>\
+<<run setup.choose(_c3, "fever_night:3")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c3)>>)</span>\
+</div>
+<</if>>
+:: lost_woods
+<div class="scene-title">Lost in the Woods</div>
+
+A game of hide-and-seek ends when the path behind you is gone.
+
+<div class="choice">\
+<<set _c0 to {qi:0, health:0, body:1, sense:1, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label0 to setup.line("lost_woods:0").label>>\
+<<link _label0>>\
+<<run setup.choose(_c0, "lost_woods:0")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+</div>
+<div class="choice">\
+<<set _c1 to {qi:0, health:0, body:0, sense:2, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label1 to setup.line("lost_woods:1").label>>\
+<<link _label1>>\
+<<run setup.choose(_c1, "lost_woods:1")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c1)>><<if setup.line("lost_woods:1").learn>> · learn <<print setup.data.traits[setup.line("lost_woods:1").learn].name>><</if>>)</span>\
+</div>
+<<if $perkId is "clear_mind">>
+<div class="choice">\
+<<set _c2 to {qi:0, health:0, body:0, sense:3, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label2 to setup.line("lost_woods:2").label>>\
+<<link _label2>>\
+<<run setup.choose(_c2, "lost_woods:2")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+</div>
+<</if>>
+<<if $perkId is "fate_thread">>
+<div class="choice">\
+<<set _c3 to {qi:1, health:0, body:1, sense:0, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label3 to setup.line("lost_woods:3").label>>\
+<<link _label3>>\
+<<run setup.choose(_c3, "lost_woods:3")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c3)>>)</span>\
+</div>
+<</if>>
+:: herbalist
+<div class="scene-title">The Herbalist's Basket</div>
+
+A traveling herbalist lets you handle her basket of roots while she bargains.
+
+<div class="choice">\
+<<set _c0 to {qi:0, health:0, body:0, sense:0, alchemy:2, affinity:0, bonus:""}>>\
+<<set _label0 to setup.line("herbalist:0").label>>\
+<<link _label0>>\
+<<run setup.choose(_c0, "herbalist:0")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c0)>><<if setup.line("herbalist:0").learn>> · learn <<print setup.data.traits[setup.line("herbalist:0").learn].name>><</if>>)</span>\
+</div>
+<div class="choice">\
+<<set _c1 to {qi:0, health:-1, body:0, sense:2, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label1 to setup.line("herbalist:1").label>>\
+<<link _label1>>\
+<<run setup.choose(_c1, "herbalist:1")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+</div>
+<<if $perkId is "cauldron_sense">>
+<div class="choice">\
+<<set _c2 to {qi:0, health:0, body:0, sense:0, alchemy:3, affinity:0, bonus:""}>>\
+<<set _label2 to setup.line("herbalist:2").label>>\
+<<link _label2>>\
+<<run setup.choose(_c2, "herbalist:2")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+</div>
+<</if>>
+<<if $subfactionId is "herb_stall">>
+<div class="choice">\
+<<set _c3 to {qi:1, health:0, body:0, sense:0, alchemy:3, affinity:0, bonus:""}>>\
+<<set _label3 to setup.line("herbalist:3").label>>\
+<<link _label3>>\
+<<run setup.choose(_c3, "herbalist:3")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c3)>>)</span>\
+</div>
+<</if>>
+:: shrine_dog
+<div class="scene-title">The Shrine Dog</div>
+
+The dog at the village shrine stands up when you pass, and it is not wagging.
+
+<div class="choice">\
+<<set _c0 to {qi:1, health:0, body:0, sense:0, alchemy:0, affinity:2, bonus:""}>>\
+<<set _label0 to setup.line("shrine_dog:0").label>>\
+<<link _label0>>\
+<<run setup.choose(_c0, "shrine_dog:0")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+</div>
+<div class="choice">\
+<<set _c1 to {qi:0, health:0, body:1, sense:1, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label1 to setup.line("shrine_dog:1").label>>\
+<<link _label1>>\
+<<run setup.choose(_c1, "shrine_dog:1")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+</div>
+<<if $perkId is "spirit_well">>
+<div class="choice">\
+<<set _c2 to {qi:2, health:0, body:0, sense:1, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label2 to setup.line("shrine_dog:2").label>>\
+<<link _label2>>\
+<<run setup.choose(_c2, "shrine_dog:2")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+</div>
+<</if>>
+:: bullies
+<div class="scene-title">The Lane</div>
+
+Older children block the lane and want your shoes.
+
+<div class="choice">\
+<<set _c0 to {qi:0, health:-1, body:2, sense:0, alchemy:0, affinity:-2, bonus:""}>>\
+<<set _label0 to setup.line("bullies:0").label>>\
+<<link _label0>>\
+<<run setup.choose(_c0, "bullies:0")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+</div>
+<div class="choice">\
+<<set _c1 to {qi:0, health:0, body:0, sense:1, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label1 to setup.line("bullies:1").label>>\
+<<link _label1>>\
+<<run setup.choose(_c1, "bullies:1")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c1)>><<if setup.line("bullies:1").learn>> · learn <<print setup.data.traits[setup.line("bullies:1").learn].name>><</if>>)</span>\
+</div>
+<<if $perkId is "bone_forging">>
+<div class="choice">\
+<<set _c2 to {qi:0, health:1, body:2, sense:0, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label2 to setup.line("bullies:2").label>>\
+<<link _label2>>\
+<<run setup.choose(_c2, "bullies:2")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+</div>
+<</if>>
+<<if $perkId is "clear_mind">>
+<div class="choice">\
+<<set _c3 to {qi:0, health:0, body:0, sense:2, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label3 to setup.line("bullies:3").label>>\
+<<link _label3>>\
+<<run setup.choose(_c3, "bullies:3")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c3)>>)</span>\
+</div>
+<</if>>
+:: iron_dummy
+<div class="scene-title">The Iron Dummy</div>
+
+Older children dare you to strike the iron dummy behind the militia yard.
+
+<div class="choice">\
+<<set _c0 to {qi:0, health:-1, body:2, sense:0, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label0 to setup.line("iron_dummy:0").label>>\
+<<link _label0>>\
+<<run setup.choose(_c0, "iron_dummy:0")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+</div>
+<div class="choice">\
+<<set _c1 to {qi:2, health:0, body:0, sense:1, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label1 to setup.line("iron_dummy:1").label>>\
+<<link _label1>>\
+<<run setup.choose(_c1, "iron_dummy:1")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c1)>><<if setup.line("iron_dummy:1").learn>> · learn <<print setup.data.traits[setup.line("iron_dummy:1").learn].name>><</if>>)</span>\
+</div>
+<<if $perkId is "bone_forging">>
+<div class="choice">\
+<<set _c2 to {qi:0, health:0, body:3, sense:0, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label2 to setup.line("iron_dummy:2").label>>\
+<<link _label2>>\
+<<run setup.choose(_c2, "iron_dummy:2")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+</div>
+<</if>>
+:: market_coin
+<div class="scene-title">The Market Coin</div>
+
+A coin shines in the mud between the cabbage stalls. Nobody is looking down.
+
+<div class="choice">\
+<<set _c0 to {qi:0, health:0, body:0, sense:2, alchemy:0, affinity:4, bonus:""}>>\
+<<set _label0 to setup.line("market_coin:0").label>>\
+<<link _label0>>\
+<<run setup.choose(_c0, "market_coin:0")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+</div>
+<div class="choice">\
+<<set _c1 to {qi:0, health:1, body:0, sense:0, alchemy:0, affinity:-4, bonus:""}>>\
+<<set _label1 to setup.line("market_coin:1").label>>\
+<<link _label1>>\
+<<run setup.choose(_c1, "market_coin:1")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+</div>
+<<if $perkId is "fate_thread">>
+<div class="choice">\
+<<set _c2 to {qi:2, health:0, body:0, sense:0, alchemy:1, affinity:0, bonus:""}>>\
+<<set _label2 to setup.line("market_coin:2").label>>\
+<<link _label2>>\
+<<run setup.choose(_c2, "market_coin:2")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+</div>
+<</if>>
+<<if $factionId is "merchant">>
+<div class="choice">\
+<<set _c3 to {qi:1, health:0, body:0, sense:0, alchemy:1, affinity:0, bonus:""}>>\
+<<set _label3 to setup.line("market_coin:3").label>>\
+<<link _label3>>\
+<<run setup.choose(_c3, "market_coin:3")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c3)>>)</span>\
+</div>
+<</if>>
+:: opening_cycle
+<div class="scene-title">Opening Cycle</div>
+
+You attempt the opening cycle of $artName. The first page smells like ink and rain.
+
+<div class="choice">\
+<<set _c0 to {qi:3, health:-1, body:0, sense:0, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label0 to setup.line("opening_cycle:0").label>>\
+<<link _label0>>\
+<<run setup.choose(_c0, "opening_cycle:0")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+</div>
+<div class="choice">\
+<<set _c1 to {qi:0, health:0, body:0, sense:0, alchemy:0, affinity:0, bonus:"art_best"}>>\
+<<set _label1 to setup.line("opening_cycle:1").label>>\
+<<link _label1>>\
+<<run setup.choose(_c1, "opening_cycle:1")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+</div>
+<<if $perkId is "clear_mind">>
+<div class="choice">\
+<<set _c2 to {qi:1, health:0, body:0, sense:2, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label2 to setup.line("opening_cycle:2").label>>\
+<<link _label2>>\
+<<run setup.choose(_c2, "opening_cycle:2")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+</div>
+<</if>>
+<<if $perkId is "spirit_well">>
+<div class="choice">\
+<<set _c3 to {qi:3, health:0, body:0, sense:0, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label3 to setup.line("opening_cycle:3").label>>\
+<<link _label3>>\
+<<run setup.choose(_c3, "opening_cycle:3")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c3)>>)</span>\
+</div>
+<</if>>
+<<if $traits.indexOf("still_breath") gte 0>>
+<div class="choice">\
+<<set _c4 to {qi:2, health:0, body:0, sense:1, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label4 to setup.line("opening_cycle:4").label>>\
+<<link _label4>>\
+<<run setup.choose(_c4, "opening_cycle:4")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c4)>>)</span>\
+</div>
+<</if>>
+:: roof
+<div class="scene-title">Night on the Roof</div>
+
+You take $artName onto the tiles, where the village cannot see you fail.
+
+<div class="choice">\
+<<set _c0 to {qi:2, health:-1, body:0, sense:0, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label0 to setup.line("roof:0").label>>\
+<<link _label0>>\
+<<run setup.choose(_c0, "roof:0")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+</div>
+<div class="choice">\
+<<set _c1 to {qi:0, health:1, body:0, sense:0, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label1 to setup.line("roof:1").label>>\
+<<link _label1>>\
+<<run setup.choose(_c1, "roof:1")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+</div>
+<<if $perkId is "bone_forging">>
+<div class="choice">\
+<<set _c2 to {qi:1, health:0, body:2, sense:0, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label2 to setup.line("roof:2").label>>\
+<<link _label2>>\
+<<run setup.choose(_c2, "roof:2")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+</div>
+<</if>>
+<<if $traits.indexOf("sure_foot") gte 0>>
+<div class="choice">\
+<<set _c3 to {qi:0, health:0, body:1, sense:2, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label3 to setup.line("roof:3").label>>\
+<<link _label3>>\
+<<run setup.choose(_c3, "roof:3")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c3)>>)</span>\
+</div>
+<</if>>
+:: physician
+<div class="scene-title">The Wandering Physician</div>
+
+A physician sets her needles out on a cloth and does not tell you to leave.
+
+<div class="choice">\
+<<set _c0 to {qi:0, health:0, body:0, sense:1, alchemy:2, affinity:0, bonus:""}>>\
+<<set _label0 to setup.line("physician:0").label>>\
+<<link _label0>>\
+<<run setup.choose(_c0, "physician:0")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+</div>
+<div class="choice">\
+<<set _c1 to {qi:1, health:1, body:0, sense:0, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label1 to setup.line("physician:1").label>>\
+<<link _label1>>\
+<<run setup.choose(_c1, "physician:1")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+</div>
+<<if $perkId is "cauldron_sense">>
+<div class="choice">\
+<<set _c2 to {qi:0, health:0, body:0, sense:0, alchemy:3, affinity:0, bonus:""}>>\
+<<set _label2 to setup.line("physician:2").label>>\
+<<link _label2>>\
+<<run setup.choose(_c2, "physician:2")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+</div>
+<</if>>
+<<if $traits.indexOf("steady_hands") gte 0>>
+<div class="choice">\
+<<set _c3 to {qi:1, health:0, body:0, sense:0, alchemy:2, affinity:0, bonus:""}>>\
+<<set _label3 to setup.line("physician:3").label>>\
+<<link _label3>>\
+<<run setup.choose(_c3, "physician:3")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c3)>>)</span>\
+</div>
+<</if>>
+:: river
+<div class="scene-title">The River Current</div>
+
+The spring river is high. Someone dares the children to cross where the rope bridge broke.
+
+<div class="choice">\
+<<set _c0 to {qi:0, health:-1, body:2, sense:0, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label0 to setup.line("river:0").label>>\
+<<link _label0>>\
+<<run setup.choose(_c0, "river:0")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+</div>
+<div class="choice">\
+<<set _c1 to {qi:0, health:0, body:0, sense:1, alchemy:0, affinity:2, bonus:""}>>\
+<<set _label1 to setup.line("river:1").label>>\
+<<link _label1>>\
+<<run setup.choose(_c1, "river:1")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+</div>
+<<if $perkId is "long_pulse">>
+<div class="choice">\
+<<set _c2 to {qi:0, health:2, body:1, sense:0, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label2 to setup.line("river:2").label>>\
+<<link _label2>>\
+<<run setup.choose(_c2, "river:2")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+</div>
+<</if>>
+<<if $traits.indexOf("keen_ear") gte 0>>
+<div class="choice">\
+<<set _c3 to {qi:0, health:0, body:1, sense:2, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label3 to setup.line("river:3").label>>\
+<<link _label3>>\
+<<run setup.choose(_c3, "river:3")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c3)>>)</span>\
+</div>
+<</if>>
+:: recruiter
+<div class="scene-title">The Recruiter's Glance</div>
+
+A sect recruiter looks over the festival crowd and stops, briefly, on you. He is not offering a place. Not this year.
+
+<div class="choice">\
+<<set _c0 to {qi:2, health:0, body:0, sense:1, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label0 to setup.line("recruiter:0").label>>\
+<<link _label0>>\
+<<run setup.choose(_c0, "recruiter:0")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+</div>
+<div class="choice">\
+<<set _c1 to {qi:0, health:0, body:0, sense:2, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label1 to setup.line("recruiter:1").label>>\
+<<link _label1>>\
+<<run setup.choose(_c1, "recruiter:1")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+</div>
+<<if $perkId is "fate_thread">>
+<div class="choice">\
+<<set _c2 to {qi:2, health:0, body:1, sense:0, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label2 to setup.line("recruiter:2").label>>\
+<<link _label2>>\
+<<run setup.choose(_c2, "recruiter:2")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+</div>
+<</if>>
+<<if $factionId is "sect">>
+<div class="choice">\
+<<set _c3 to {qi:2, health:0, body:0, sense:1, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label3 to setup.line("recruiter:3").label>>\
+<<link _label3>>\
+<<run setup.choose(_c3, "recruiter:3")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c3)>>)</span>\
+</div>
+<</if>>
+:: naming_day
+<div class="scene-title">The Name</div>
+
+They say your name over a bowl of millet. You are expected to answer, somehow.
+
+<div class="choice">\
+<<set _c0 to {qi:1, health:0, body:0, sense:1, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label0 to setup.line("naming_day:0").label>>\
+<<link _label0>>\
+<<run setup.choose(_c0, "naming_day:0")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+</div>
+<div class="choice">\
+<<set _c1 to {qi:0, health:1, body:1, sense:0, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label1 to setup.line("naming_day:1").label>>\
+<<link _label1>>\
+<<run setup.choose(_c1, "naming_day:1")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+</div>
+<<if $perkId is "spirit_well">>
+<div class="choice">\
+<<set _c2 to {qi:2, health:0, body:0, sense:0, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label2 to setup.line("naming_day:2").label>>\
+<<link _label2>>\
+<<run setup.choose(_c2, "naming_day:2")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+</div>
+<</if>>
+:: rain_eaves
+<div class="scene-title">Under the Eaves</div>
+
+Rain pins the village indoors. The drip off the eaves keeps a count.
+
+<div class="choice">\
+<<set _c0 to {qi:0, health:0, body:0, sense:2, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label0 to setup.line("rain_eaves:0").label>>\
+<<link _label0>>\
+<<run setup.choose(_c0, "rain_eaves:0")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c0)>><<if setup.line("rain_eaves:0").learn>> · learn <<print setup.data.traits[setup.line("rain_eaves:0").learn].name>><</if>>)</span>\
+</div>
+<div class="choice">\
+<<set _c1 to {qi:0, health:0, body:1, sense:0, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label1 to setup.line("rain_eaves:1").label>>\
+<<link _label1>>\
+<<run setup.choose(_c1, "rain_eaves:1")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c1)>><<if setup.line("rain_eaves:1").learn>> · learn <<print setup.data.traits[setup.line("rain_eaves:1").learn].name>><</if>>)</span>\
+</div>
+<<if $perkId is "long_pulse">>
+<div class="choice">\
+<<set _c2 to {qi:0, health:2, body:0, sense:0, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label2 to setup.line("rain_eaves:2").label>>\
+<<link _label2>>\
+<<run setup.choose(_c2, "rain_eaves:2")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+</div>
+<</if>>
+:: lullaby
+<div class="scene-title">The Old Song</div>
+
+Grandmother's song has a line she never finishes. Tonight she waits to see if you will.
+
+<div class="choice">\
+<<set _c0 to {qi:1, health:0, body:0, sense:1, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label0 to setup.line("lullaby:0").label>>\
+<<link _label0>>\
+<<run setup.choose(_c0, "lullaby:0")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+</div>
+<div class="choice">\
+<<set _c1 to {qi:0, health:1, body:0, sense:0, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label1 to setup.line("lullaby:1").label>>\
+<<link _label1>>\
+<<run setup.choose(_c1, "lullaby:1")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+</div>
+<<if $perkId is "clear_mind">>
+<div class="choice">\
+<<set _c2 to {qi:0, health:0, body:0, sense:2, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label2 to setup.line("lullaby:2").label>>\
+<<link _label2>>\
+<<run setup.choose(_c2, "lullaby:2")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+</div>
+<</if>>
+:: mud_cakes
+<div class="scene-title">Mud Cakes</div>
+
+The ditch behind the bean rows is a kitchen, if nobody important is watching.
+
+<div class="choice">\
+<<set _c0 to {qi:0, health:0, body:1, sense:0, alchemy:1, affinity:0, bonus:""}>>\
+<<set _label0 to setup.line("mud_cakes:0").label>>\
+<<link _label0>>\
+<<run setup.choose(_c0, "mud_cakes:0")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c0)>><<if setup.line("mud_cakes:0").learn>> · learn <<print setup.data.traits[setup.line("mud_cakes:0").learn].name>><</if>>)</span>\
+</div>
+<div class="choice">\
+<<set _c1 to {qi:0, health:0, body:2, sense:0, alchemy:0, affinity:-1, bonus:""}>>\
+<<set _label1 to setup.line("mud_cakes:1").label>>\
+<<link _label1>>\
+<<run setup.choose(_c1, "mud_cakes:1")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+</div>
+<<if $perkId is "cauldron_sense">>
+<div class="choice">\
+<<set _c2 to {qi:0, health:0, body:0, sense:0, alchemy:2, affinity:0, bonus:""}>>\
+<<set _label2 to setup.line("mud_cakes:2").label>>\
+<<link _label2>>\
+<<run setup.choose(_c2, "mud_cakes:2")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+</div>
+<</if>>
+:: kite_string
+<div class="scene-title">The Kite</div>
+
+A paper kite is caught in the scholar tree. The string runs down into your hands.
+
+<div class="choice">\
+<<set _c0 to {qi:0, health:0, body:1, sense:1, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label0 to setup.line("kite_string:0").label>>\
+<<link _label0>>\
+<<run setup.choose(_c0, "kite_string:0")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+</div>
+<div class="choice">\
+<<set _c1 to {qi:0, health:0, body:0, sense:2, alchemy:0, affinity:2, bonus:""}>>\
+<<set _label1 to setup.line("kite_string:1").label>>\
+<<link _label1>>\
+<<run setup.choose(_c1, "kite_string:1")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+</div>
+<<if $perkId is "clear_mind">>
+<div class="choice">\
+<<set _c2 to {qi:0, health:0, body:1, sense:2, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label2 to setup.line("kite_string:2").label>>\
+<<link _label2>>\
+<<run setup.choose(_c2, "kite_string:2")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+</div>
+<</if>>
+:: fireflies
+<div class="scene-title">Fireflies</div>
+
+The bean flowers are full of lights. Someone says they are spirits. Someone else says they are not.
+
+<div class="choice">\
+<<set _c0 to {qi:2, health:0, body:0, sense:0, alchemy:0, affinity:2, bonus:""}>>\
+<<set _label0 to setup.line("fireflies:0").label>>\
+<<link _label0>>\
+<<run setup.choose(_c0, "fireflies:0")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+</div>
+<div class="choice">\
+<<set _c1 to {qi:0, health:0, body:1, sense:1, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label1 to setup.line("fireflies:1").label>>\
+<<link _label1>>\
+<<run setup.choose(_c1, "fireflies:1")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+</div>
+<<if $perkId is "spirit_well">>
+<div class="choice">\
+<<set _c2 to {qi:2, health:0, body:0, sense:0, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label2 to setup.line("fireflies:2").label>>\
+<<link _label2>>\
+<<run setup.choose(_c2, "fireflies:2")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c2)>><<if setup.line("fireflies:2").learn>> · learn <<print setup.data.traits[setup.line("fireflies:2").learn].name>><</if>>)</span>\
+</div>
+<</if>>
+:: threshing
+<div class="scene-title">Threshing</div>
+
+The millet is down. Every child is a pair of hands, whether or not the hands are ready.
+
+<div class="choice">\
+<<set _c0 to {qi:0, health:-1, body:2, sense:0, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label0 to setup.line("threshing:0").label>>\
+<<link _label0>>\
+<<run setup.choose(_c0, "threshing:0")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+</div>
+<div class="choice">\
+<<set _c1 to {qi:0, health:0, body:1, sense:1, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label1 to setup.line("threshing:1").label>>\
+<<link _label1>>\
+<<run setup.choose(_c1, "threshing:1")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c1)>><<if setup.line("threshing:1").learn>> · learn <<print setup.data.traits[setup.line("threshing:1").learn].name>><</if>>)</span>\
+</div>
+<<if $perkId is "fate_thread">>
+<div class="choice">\
+<<set _c2 to {qi:0, health:0, body:1, sense:0, alchemy:0, affinity:3, bonus:""}>>\
+<<set _label2 to setup.line("threshing:2").label>>\
+<<link _label2>>\
+<<run setup.choose(_c2, "threshing:2")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+</div>
+<</if>>
+:: ghost_lantern
+<div class="scene-title">The Lantern</div>
+
+A paper lantern walks the grave path with nobody holding it. The other children have already run.
+
+<div class="choice">\
+<<set _c0 to {qi:1, health:0, body:0, sense:2, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label0 to setup.line("ghost_lantern:0").label>>\
+<<link _label0>>\
+<<run setup.choose(_c0, "ghost_lantern:0")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+</div>
+<div class="choice">\
+<<set _c1 to {qi:0, health:0, body:0, sense:1, alchemy:0, affinity:4, bonus:""}>>\
+<<set _label1 to setup.line("ghost_lantern:1").label>>\
+<<link _label1>>\
+<<run setup.choose(_c1, "ghost_lantern:1")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+</div>
+<<if $traits.indexOf("keen_ear") gte 0>>
+<div class="choice">\
+<<set _c2 to {qi:0, health:0, body:0, sense:2, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label2 to setup.line("ghost_lantern:2").label>>\
+<<link _label2>>\
+<<run setup.choose(_c2, "ghost_lantern:2")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+</div>
+<</if>>
+:: lost_shoe
+<div class="scene-title">One Shoe</div>
+
+You come home with one shoe. The other is a story you will have to tell.
+
+<div class="choice">\
+<<set _c0 to {qi:0, health:0, body:1, sense:1, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label0 to setup.line("lost_shoe:0").label>>\
+<<link _label0>>\
+<<run setup.choose(_c0, "lost_shoe:0")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+</div>
+<div class="choice">\
+<<set _c1 to {qi:0, health:0, body:0, sense:1, alchemy:0, affinity:2, bonus:""}>>\
+<<set _label1 to setup.line("lost_shoe:1").label>>\
+<<link _label1>>\
+<<run setup.choose(_c1, "lost_shoe:1")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+</div>
+<<if $traits.indexOf("sure_foot") gte 0>>
+<div class="choice">\
+<<set _c2 to {qi:0, health:0, body:2, sense:0, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label2 to setup.line("lost_shoe:2").label>>\
+<<link _label2>>\
+<<run setup.choose(_c2, "lost_shoe:2")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+</div>
+<</if>>
+:: school_ink
+<div class="scene-title">The Borrowed Brush</div>
+
+The village teacher lets the loud children leave. He leaves the ink open.
+
+<div class="choice">\
+<<set _c0 to {qi:1, health:0, body:0, sense:2, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label0 to setup.line("school_ink:0").label>>\
+<<link _label0>>\
+<<run setup.choose(_c0, "school_ink:0")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+</div>
+<div class="choice">\
+<<set _c1 to {qi:0, health:0, body:0, sense:1, alchemy:0, affinity:1, bonus:""}>>\
+<<set _label1 to setup.line("school_ink:1").label>>\
+<<link _label1>>\
+<<run setup.choose(_c1, "school_ink:1")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+</div>
+<<if $perkId is "clear_mind">>
+<div class="choice">\
+<<set _c2 to {qi:1, health:0, body:0, sense:2, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label2 to setup.line("school_ink:2").label>>\
+<<link _label2>>\
+<<run setup.choose(_c2, "school_ink:2")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+</div>
+<</if>>
+:: ox_cart
+<div class="scene-title">The Ox Cart</div>
+
+A cart loses a crate on the hill. The ox does not stop. The crate is still rolling.
+
+<div class="choice">\
+<<set _c0 to {qi:0, health:-1, body:2, sense:0, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label0 to setup.line("ox_cart:0").label>>\
+<<link _label0>>\
+<<run setup.choose(_c0, "ox_cart:0")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+</div>
+<div class="choice">\
+<<set _c1 to {qi:0, health:0, body:1, sense:1, alchemy:0, affinity:3, bonus:""}>>\
+<<set _label1 to setup.line("ox_cart:1").label>>\
+<<link _label1>>\
+<<run setup.choose(_c1, "ox_cart:1")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+</div>
+<<if $perkId is "bone_forging">>
+<div class="choice">\
+<<set _c2 to {qi:0, health:1, body:2, sense:0, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label2 to setup.line("ox_cart:2").label>>\
+<<link _label2>>\
+<<run setup.choose(_c2, "ox_cart:2")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+</div>
+<</if>>
+:: storm_cellar
+<div class="scene-title">The Cellar</div>
+
+Hail drives the village underground. Someone left a lamp and a crack in the door.
+
+<div class="choice">\
+<<set _c0 to {qi:1, health:0, body:0, sense:1, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label0 to setup.line("storm_cellar:0").label>>\
+<<link _label0>>\
+<<run setup.choose(_c0, "storm_cellar:0")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c0)>><<if setup.line("storm_cellar:0").learn>> · learn <<print setup.data.traits[setup.line("storm_cellar:0").learn].name>><</if>>)</span>\
+</div>
+<div class="choice">\
+<<set _c1 to {qi:0, health:0, body:0, sense:2, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label1 to setup.line("storm_cellar:1").label>>\
+<<link _label1>>\
+<<run setup.choose(_c1, "storm_cellar:1")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+</div>
+<<if $traits.indexOf("steady_hands") gte 0>>
+<div class="choice">\
+<<set _c2 to {qi:0, health:0, body:0, sense:0, alchemy:2, affinity:0, bonus:""}>>\
+<<set _label2 to setup.line("storm_cellar:2").label>>\
+<<link _label2>>\
+<<run setup.choose(_c2, "storm_cellar:2")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+</div>
+<</if>>
+:: festival_drum
+<div class="scene-title">The Festival Drum</div>
+
+The year-gate festival needs hands on the drum. The militia drummer is late.
+
+<div class="choice">\
+<<set _c0 to {qi:0, health:0, body:1, sense:1, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label0 to setup.line("festival_drum:0").label>>\
+<<link _label0>>\
+<<run setup.choose(_c0, "festival_drum:0")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+</div>
+<<if $traits.indexOf("keen_ear") gte 0>>
+<div class="choice">\
+<<set _c1 to {qi:1, health:0, body:0, sense:2, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label1 to setup.line("festival_drum:1").label>>\
+<<link _label1>>\
+<<run setup.choose(_c1, "festival_drum:1")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+</div>
+<</if>>
+<<if $perkId is "bone_forging">>
+<div class="choice">\
+<<set _c2 to {qi:0, health:0, body:2, sense:0, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label2 to setup.line("festival_drum:2").label>>\
+<<link _label2>>\
+<<run setup.choose(_c2, "festival_drum:2")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+</div>
+<</if>>
+:: night_copy
+<div class="scene-title">By the Lamp</div>
+
+Sleep is losing. $artName is not. The lamp smokes if you forget it.
+
+<div class="choice">\
+<<set _c0 to {qi:1, health:0, body:0, sense:1, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label0 to setup.line("night_copy:0").label>>\
+<<link _label0>>\
+<<run setup.choose(_c0, "night_copy:0")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+</div>
+<div class="choice">\
+<<set _c1 to {qi:1, health:-1, body:1, sense:0, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label1 to setup.line("night_copy:1").label>>\
+<<link _label1>>\
+<<run setup.choose(_c1, "night_copy:1")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+</div>
+<<if $traits.indexOf("still_breath") gte 0>>
+<div class="choice">\
+<<set _c2 to {qi:2, health:0, body:0, sense:0, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label2 to setup.line("night_copy:2").label>>\
+<<link _label2>>\
+<<run setup.choose(_c2, "night_copy:2")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+</div>
+<</if>>
+:: sparring_post
+<div class="scene-title">The Post</div>
+
+Behind the mill, someone has padded a post and told the youths it is a teacher.
+
+<div class="choice">\
+<<set _c0 to {qi:0, health:-1, body:2, sense:0, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label0 to setup.line("sparring_post:0").label>>\
+<<link _label0>>\
+<<run setup.choose(_c0, "sparring_post:0")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+</div>
+<div class="choice">\
+<<set _c1 to {qi:0, health:0, body:1, sense:2, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label1 to setup.line("sparring_post:1").label>>\
+<<link _label1>>\
+<<run setup.choose(_c1, "sparring_post:1")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+</div>
+<div class="choice">\
+<<set _c2 to {qi:2, health:0, body:1, sense:0, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label2 to setup.line("sparring_post:2").label>>\
+<<link _label2>>\
+<<run setup.choose(_c2, "sparring_post:2")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+</div>
+:: herb_slope
+<div class="scene-title">The High Slope</div>
+
+A bitter flower the physician wants grows where the goats will not walk.
+
+<div class="choice">\
+<<set _c0 to {qi:0, health:0, body:1, sense:0, alchemy:2, affinity:0, bonus:""}>>\
+<<set _label0 to setup.line("herb_slope:0").label>>\
+<<link _label0>>\
+<<run setup.choose(_c0, "herb_slope:0")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+</div>
+<div class="choice">\
+<<set _c1 to {qi:0, health:0, body:0, sense:2, alchemy:0, affinity:2, bonus:""}>>\
+<<set _label1 to setup.line("herb_slope:1").label>>\
+<<link _label1>>\
+<<run setup.choose(_c1, "herb_slope:1")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+</div>
+<<if $traits.indexOf("steady_hands") gte 0>>
+<div class="choice">\
+<<set _c2 to {qi:0, health:0, body:0, sense:0, alchemy:3, affinity:0, bonus:""}>>\
+<<set _label2 to setup.line("herb_slope:2").label>>\
+<<link _label2>>\
+<<run setup.choose(_c2, "herb_slope:2")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+</div>
+<</if>>
+:: bridge_market
+<div class="scene-title">Market on the Bridge</div>
+
+A downriver trader spreads blades, thread, and rumors on the bridge planks.
+
+<div class="choice">\
+<<set _c0 to {qi:0, health:0, body:0, sense:2, alchemy:1, affinity:0, bonus:""}>>\
+<<set _label0 to setup.line("bridge_market:0").label>>\
+<<link _label0>>\
+<<run setup.choose(_c0, "bridge_market:0")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+</div>
+<div class="choice">\
+<<set _c1 to {qi:0, health:0, body:1, sense:1, alchemy:0, affinity:2, bonus:""}>>\
+<<set _label1 to setup.line("bridge_market:1").label>>\
+<<link _label1>>\
+<<run setup.choose(_c1, "bridge_market:1")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+</div>
+<<if $traits.indexOf("steady_hands") gte 0>>
+<div class="choice">\
+<<set _c2 to {qi:0, health:0, body:0, sense:2, alchemy:1, affinity:0, bonus:""}>>\
+<<set _label2 to setup.line("bridge_market:2").label>>\
+<<link _label2>>\
+<<run setup.choose(_c2, "bridge_market:2")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+</div>
+<</if>>
+:: ancestor_cough
+<div class="scene-title">The Long Cough</div>
+
+Grandfather's cough fills the ancestral hall. The incense is not helping.
+
+<div class="choice">\
+<<set _c0 to {qi:1, health:0, body:0, sense:1, alchemy:0, affinity:3, bonus:""}>>\
+<<set _label0 to setup.line("ancestor_cough:0").label>>\
+<<link _label0>>\
+<<run setup.choose(_c0, "ancestor_cough:0")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+</div>
+<div class="choice">\
+<<set _c1 to {qi:0, health:1, body:0, sense:0, alchemy:2, affinity:3, bonus:""}>>\
+<<set _label1 to setup.line("ancestor_cough:1").label>>\
+<<link _label1>>\
+<<run setup.choose(_c1, "ancestor_cough:1")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+</div>
+<<if $perkId is "long_pulse">>
+<div class="choice">\
+<<set _c2 to {qi:0, health:1, body:0, sense:1, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label2 to setup.line("ancestor_cough:2").label>>\
+<<link _label2>>\
+<<run setup.choose(_c2, "ancestor_cough:2")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+</div>
+<</if>>
+:: civilian_road
+<div class="scene-title">The Field Road</div>
+
+You stayed. The village pretends not to be relieved, and feeds you anyway.
+
+<div class="choice">\
+<<set _c0 to {qi:0, health:0, body:1, sense:0, alchemy:0, affinity:3, bonus:""}>>\
+<<set _label0 to setup.line("civilian_road:0").label>>\
+<<link _label0>>\
+<<run setup.choose(_c0, "civilian_road:0")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+</div>
+<div class="choice">\
+<<set _c1 to {qi:0, health:0, body:0, sense:2, alchemy:0, affinity:4, bonus:""}>>\
+<<set _label1 to setup.line("civilian_road:1").label>>\
+<<link _label1>>\
+<<run setup.choose(_c1, "civilian_road:1")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+</div>
+<div class="choice">\
+<<set _c2 to {qi:1, health:0, body:0, sense:1, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label2 to setup.line("civilian_road:2").label>>\
+<<link _label2>>\
+<<run setup.choose(_c2, "civilian_road:2")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+</div>
+:: merchant_road
+<div class="scene-title">The First Ledger</div>
+
+The house gives you a route, a wrap of samples, and a warning about smiling too early.
+
+<div class="choice">\
+<<set _c0 to {qi:0, health:0, body:0, sense:1, alchemy:1, affinity:3, bonus:""}>>\
+<<set _label0 to setup.line("merchant_road:0").label>>\
+<<link _label0>>\
+<<run setup.choose(_c0, "merchant_road:0")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+</div>
+<div class="choice">\
+<<set _c1 to {qi:0, health:0, body:0, sense:2, alchemy:0, affinity:2, bonus:""}>>\
+<<set _label1 to setup.line("merchant_road:1").label>>\
+<<link _label1>>\
+<<run setup.choose(_c1, "merchant_road:1")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+</div>
+<<if $traits.indexOf("keen_ear") gte 0>>
+<div class="choice">\
+<<set _c2 to {qi:0, health:0, body:0, sense:2, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label2 to setup.line("merchant_road:2").label>>\
+<<link _label2>>\
+<<run setup.choose(_c2, "merchant_road:2")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+</div>
+<</if>>
+:: military_road
+<div class="scene-title">The First Watch</div>
+
+The wall is colder than it looked from the lane. Your name is on a slate now.
+
+<div class="choice">\
+<<set _c0 to {qi:0, health:0, body:1, sense:1, alchemy:0, affinity:2, bonus:""}>>\
+<<set _label0 to setup.line("military_road:0").label>>\
+<<link _label0>>\
+<<run setup.choose(_c0, "military_road:0")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+</div>
+<div class="choice">\
+<<set _c1 to {qi:0, health:0, body:2, sense:0, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label1 to setup.line("military_road:1").label>>\
+<<link _label1>>\
+<<run setup.choose(_c1, "military_road:1")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+</div>
+<<if $traits.indexOf("sure_foot") gte 0>>
+<div class="choice">\
+<<set _c2 to {qi:0, health:1, body:1, sense:0, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label2 to setup.line("military_road:2").label>>\
+<<link _label2>>\
+<<run setup.choose(_c2, "military_road:2")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+</div>
+<</if>>
+:: sect_road
+<div class="scene-title">The Outer Court</div>
+
+The mountain takes your old shoes at the gate and issues you silence.
+
+<div class="choice">\
+<<set _c0 to {qi:1, health:0, body:0, sense:0, alchemy:0, affinity:3, bonus:""}>>\
+<<set _label0 to setup.line("sect_road:0").label>>\
+<<link _label0>>\
+<<run setup.choose(_c0, "sect_road:0")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+</div>
+<div class="choice">\
+<<set _c1 to {qi:1, health:0, body:1, sense:0, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label1 to setup.line("sect_road:1").label>>\
+<<link _label1>>\
+<<run setup.choose(_c1, "sect_road:1")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+</div>
+<<if $traits.indexOf("still_breath") gte 0>>
+<div class="choice">\
+<<set _c2 to {qi:2, health:0, body:0, sense:0, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label2 to setup.line("sect_road:2").label>>\
+<<link _label2>>\
+<<run setup.choose(_c2, "sect_road:2")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+</div>
+<</if>>
+:: farewell
+<div class="scene-title">The Last Morning</div>
+
+Twelve years fit in one bundle. The road past the gate is finally for you.
+
+<div class="choice">\
+<<set _c0 to {qi:0, health:0, body:0, sense:1, alchemy:0, affinity:2, bonus:""}>>\
+<<set _label0 to setup.line("farewell:0").label>>\
+<<link _label0>>\
+<<run setup.choose(_c0, "farewell:0")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+</div>
+<div class="choice">\
+<<set _c1 to {qi:2, health:0, body:0, sense:0, alchemy:0, affinity:2, bonus:""}>>\
+<<set _label1 to setup.line("farewell:1").label>>\
+<<link _label1>>\
+<<run setup.choose(_c1, "farewell:1")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+</div>
+<<if $traits.indexOf("keen_ear") gte 0>>
+<div class="choice">\
+<<set _c2 to {qi:1, health:0, body:0, sense:0, alchemy:0, affinity:3, bonus:""}>>\
+<<set _label2 to setup.line("farewell:2").label>>\
+<<link _label2>>\
+<<run setup.choose(_c2, "farewell:2")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+</div>
+<</if>>
+<<if $traits.indexOf("sure_foot") gte 0>>
+<div class="choice">\
+<<set _c3 to {qi:0, health:0, body:1, sense:0, alchemy:0, affinity:0, bonus:""}>>\
+<<set _label3 to setup.line("farewell:3").label>>\
+<<link _label3>>\
+<<run setup.choose(_c3, "farewell:3")>>\
+<<goto "Outcome">>\
+<</link>> <span class="hint">(<<print setup.preview(_c3)>>)</span>\
+</div>
+<</if>>

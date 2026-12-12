@@ -154,6 +154,18 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
 	line-height: 1.4;
 	color: #f0d7a2;
 }
+#ui-bar #story-caption .trait-menu {
+	margin-top: 0.45em;
+}
+#ui-bar #story-caption .trait-menu a {
+	color: #f0d7a2;
+	font-size: 0.92rem;
+}
+.learn {
+	color: #6f6254;
+	font-size: 0.95rem;
+	margin-top: 0.2em;
+}
 .scene-title {
 	font-size: 1.35rem;
 	margin: 0 0 0.6em;
@@ -225,6 +237,21 @@ setup.traitLine = function () {
 	return State.variables.traits.map(function (id) {
 		return setup.data.traits[id].name;
 	}).join(", ");
+};
+
+setup.showTraits = function () {
+	var owned = State.variables.traits;
+	Dialog.setup("Traits");
+	if (!owned.length) {
+		Dialog.wiki("Nothing learned yet.");
+		Dialog.open();
+		return;
+	}
+	Dialog.wiki(owned.map(function (id) {
+		var trait = setup.data.traits[id];
+		return "''" + trait.name + "''\n" + trait.summary;
+	}).join("\n\n"));
+	Dialog.open();
 };
 
 setup.esc = function (text) {
@@ -498,6 +525,7 @@ $(document).on(":passageend", function () {
 &lt;&lt;if $traits.length gt 0&gt;&gt;
 &lt;div class=&quot;sheet-gap&quot;&gt;&lt;/div&gt;
 &lt;div class=&quot;sheet-traits&quot;&gt;&lt;&lt;print setup.traitLine()&gt;&gt;&lt;/div&gt;
+&lt;div class=&quot;trait-menu&quot;&gt;&lt;&lt;link &quot;What they do&quot;&gt;&gt;&lt;&lt;run setup.showTraits()&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;/div&gt;
 &lt;&lt;/if&gt;&gt;
 &lt;/div&gt;</tw-passagedata><tw-passagedata pid="4" name="StoryStylesheet" tags="" position="475,100" size="100,100">body {
 	background: #f4ecdc;
@@ -548,6 +576,18 @@ $(document).on(":passageend", function () {
 	font-size: 0.92rem;
 	line-height: 1.4;
 	color: #f0d7a2;
+}
+#ui-bar #story-caption .trait-menu {
+	margin-top: 0.45em;
+}
+#ui-bar #story-caption .trait-menu a {
+	color: #f0d7a2;
+	font-size: 0.92rem;
+}
+.learn {
+	color: #6f6254;
+	font-size: 0.95rem;
+	margin-top: 0.2em;
 }
 .scene-title {
 	font-size: 1.35rem;
@@ -737,6 +777,7 @@ You roll in your sleep and the crib rail does not catch you.
 &lt;&lt;run setup.choose(_c0, &quot;crib:0&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c0)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;div class=&quot;choice&quot;&gt;\
 &lt;&lt;set _c1 to {qi:0, health:0, body:0, sense:1, alchemy:0, affinity:0, bonus:&quot;&quot;}&gt;&gt;\
@@ -744,7 +785,8 @@ You roll in your sleep and the crib rail does not catch you.
 &lt;&lt;link _label1&gt;&gt;\
 &lt;&lt;run setup.choose(_c1, &quot;crib:1&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
-&lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c1)&gt;&gt;&lt;&lt;if setup.line(&quot;crib:1&quot;).learn&gt;&gt; · learn &lt;&lt;print setup.data.traits[setup.line(&quot;crib:1&quot;).learn].name&gt;&gt;&lt;&lt;/if&gt;&gt;)&lt;/span&gt;\
+&lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c1)&gt;&gt;)&lt;/span&gt;\
+&lt;&lt;if setup.line(&quot;crib:1&quot;).learn and $traits.indexOf(setup.line(&quot;crib:1&quot;).learn) lt 0&gt;&gt;&lt;div class=&quot;learn&quot;&gt;Learn &lt;&lt;print setup.data.traits[setup.line(&quot;crib:1&quot;).learn].name&gt;&gt;. &lt;&lt;print setup.data.traits[setup.line(&quot;crib:1&quot;).learn].summary&gt;&gt;&lt;/div&gt;&lt;&lt;/if&gt;&gt;
 &lt;/div&gt;
 &lt;&lt;if $perkId is &quot;bone_forging&quot;&gt;&gt;
 &lt;div class=&quot;choice&quot;&gt;\
@@ -754,6 +796,7 @@ You roll in your sleep and the crib rail does not catch you.
 &lt;&lt;run setup.choose(_c2, &quot;crib:2&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c2)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;/if&gt;&gt;</tw-passagedata><tw-passagedata pid="20" name="first_steps" tags="" position="1225,225" size="100,100">&lt;div class=&quot;scene-title&quot;&gt;First Steps&lt;/div&gt;
 
@@ -766,6 +809,7 @@ Your legs decide they are finished with crawling.
 &lt;&lt;run setup.choose(_c0, &quot;first_steps:0&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c0)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;div class=&quot;choice&quot;&gt;\
 &lt;&lt;set _c1 to {qi:1, health:0, body:0, sense:1, alchemy:0, affinity:0, bonus:&quot;&quot;}&gt;&gt;\
@@ -774,6 +818,7 @@ Your legs decide they are finished with crawling.
 &lt;&lt;run setup.choose(_c1, &quot;first_steps:1&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c1)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;if $perkId is &quot;long_pulse&quot;&gt;&gt;
 &lt;div class=&quot;choice&quot;&gt;\
@@ -783,6 +828,7 @@ Your legs decide they are finished with crawling.
 &lt;&lt;run setup.choose(_c2, &quot;first_steps:2&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c2)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;/if&gt;&gt;</tw-passagedata><tw-passagedata pid="21" name="fever_night" tags="" position="100,350" size="100,100">&lt;div class=&quot;scene-title&quot;&gt;Fever Night&lt;/div&gt;
 
@@ -795,6 +841,7 @@ A fever lights the cottage. Someone presses a bitter cup to your mouth.
 &lt;&lt;run setup.choose(_c0, &quot;fever_night:0&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c0)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;div class=&quot;choice&quot;&gt;\
 &lt;&lt;set _c1 to {qi:0, health:1, body:0, sense:0, alchemy:1, affinity:0, bonus:&quot;&quot;}&gt;&gt;\
@@ -803,6 +850,7 @@ A fever lights the cottage. Someone presses a bitter cup to your mouth.
 &lt;&lt;run setup.choose(_c1, &quot;fever_night:1&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c1)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;if $perkId is &quot;cauldron_sense&quot;&gt;&gt;
 &lt;div class=&quot;choice&quot;&gt;\
@@ -812,6 +860,7 @@ A fever lights the cottage. Someone presses a bitter cup to your mouth.
 &lt;&lt;run setup.choose(_c2, &quot;fever_night:2&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c2)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;/if&gt;&gt;
 &lt;&lt;if $perkId is &quot;spirit_well&quot;&gt;&gt;
@@ -822,6 +871,7 @@ A fever lights the cottage. Someone presses a bitter cup to your mouth.
 &lt;&lt;run setup.choose(_c3, &quot;fever_night:3&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c3)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;/if&gt;&gt;</tw-passagedata><tw-passagedata pid="22" name="lost_woods" tags="" position="225,350" size="100,100">&lt;div class=&quot;scene-title&quot;&gt;Lost in the Woods&lt;/div&gt;
 
@@ -834,6 +884,7 @@ A game of hide-and-seek ends when the path behind you is gone.
 &lt;&lt;run setup.choose(_c0, &quot;lost_woods:0&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c0)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;div class=&quot;choice&quot;&gt;\
 &lt;&lt;set _c1 to {qi:0, health:0, body:0, sense:2, alchemy:0, affinity:0, bonus:&quot;&quot;}&gt;&gt;\
@@ -841,7 +892,8 @@ A game of hide-and-seek ends when the path behind you is gone.
 &lt;&lt;link _label1&gt;&gt;\
 &lt;&lt;run setup.choose(_c1, &quot;lost_woods:1&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
-&lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c1)&gt;&gt;&lt;&lt;if setup.line(&quot;lost_woods:1&quot;).learn&gt;&gt; · learn &lt;&lt;print setup.data.traits[setup.line(&quot;lost_woods:1&quot;).learn].name&gt;&gt;&lt;&lt;/if&gt;&gt;)&lt;/span&gt;\
+&lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c1)&gt;&gt;)&lt;/span&gt;\
+&lt;&lt;if setup.line(&quot;lost_woods:1&quot;).learn and $traits.indexOf(setup.line(&quot;lost_woods:1&quot;).learn) lt 0&gt;&gt;&lt;div class=&quot;learn&quot;&gt;Learn &lt;&lt;print setup.data.traits[setup.line(&quot;lost_woods:1&quot;).learn].name&gt;&gt;. &lt;&lt;print setup.data.traits[setup.line(&quot;lost_woods:1&quot;).learn].summary&gt;&gt;&lt;/div&gt;&lt;&lt;/if&gt;&gt;
 &lt;/div&gt;
 &lt;&lt;if $perkId is &quot;clear_mind&quot;&gt;&gt;
 &lt;div class=&quot;choice&quot;&gt;\
@@ -851,6 +903,7 @@ A game of hide-and-seek ends when the path behind you is gone.
 &lt;&lt;run setup.choose(_c2, &quot;lost_woods:2&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c2)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;/if&gt;&gt;
 &lt;&lt;if $perkId is &quot;fate_thread&quot;&gt;&gt;
@@ -861,6 +914,7 @@ A game of hide-and-seek ends when the path behind you is gone.
 &lt;&lt;run setup.choose(_c3, &quot;lost_woods:3&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c3)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;/if&gt;&gt;</tw-passagedata><tw-passagedata pid="23" name="herbalist" tags="" position="350,350" size="100,100">&lt;div class=&quot;scene-title&quot;&gt;The Herbalist&#39;s Basket&lt;/div&gt;
 
@@ -872,7 +926,8 @@ A traveling herbalist lets you handle her basket of roots while she bargains.
 &lt;&lt;link _label0&gt;&gt;\
 &lt;&lt;run setup.choose(_c0, &quot;herbalist:0&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
-&lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c0)&gt;&gt;&lt;&lt;if setup.line(&quot;herbalist:0&quot;).learn&gt;&gt; · learn &lt;&lt;print setup.data.traits[setup.line(&quot;herbalist:0&quot;).learn].name&gt;&gt;&lt;&lt;/if&gt;&gt;)&lt;/span&gt;\
+&lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c0)&gt;&gt;)&lt;/span&gt;\
+&lt;&lt;if setup.line(&quot;herbalist:0&quot;).learn and $traits.indexOf(setup.line(&quot;herbalist:0&quot;).learn) lt 0&gt;&gt;&lt;div class=&quot;learn&quot;&gt;Learn &lt;&lt;print setup.data.traits[setup.line(&quot;herbalist:0&quot;).learn].name&gt;&gt;. &lt;&lt;print setup.data.traits[setup.line(&quot;herbalist:0&quot;).learn].summary&gt;&gt;&lt;/div&gt;&lt;&lt;/if&gt;&gt;
 &lt;/div&gt;
 &lt;div class=&quot;choice&quot;&gt;\
 &lt;&lt;set _c1 to {qi:0, health:-1, body:0, sense:2, alchemy:0, affinity:0, bonus:&quot;&quot;}&gt;&gt;\
@@ -881,6 +936,7 @@ A traveling herbalist lets you handle her basket of roots while she bargains.
 &lt;&lt;run setup.choose(_c1, &quot;herbalist:1&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c1)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;if $perkId is &quot;cauldron_sense&quot;&gt;&gt;
 &lt;div class=&quot;choice&quot;&gt;\
@@ -890,6 +946,7 @@ A traveling herbalist lets you handle her basket of roots while she bargains.
 &lt;&lt;run setup.choose(_c2, &quot;herbalist:2&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c2)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;/if&gt;&gt;
 &lt;&lt;if $subfactionId is &quot;herb_stall&quot;&gt;&gt;
@@ -900,6 +957,7 @@ A traveling herbalist lets you handle her basket of roots while she bargains.
 &lt;&lt;run setup.choose(_c3, &quot;herbalist:3&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c3)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;/if&gt;&gt;</tw-passagedata><tw-passagedata pid="24" name="shrine_dog" tags="" position="475,350" size="100,100">&lt;div class=&quot;scene-title&quot;&gt;The Shrine Dog&lt;/div&gt;
 
@@ -912,6 +970,7 @@ The dog at the village shrine stands up when you pass, and it is not wagging.
 &lt;&lt;run setup.choose(_c0, &quot;shrine_dog:0&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c0)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;div class=&quot;choice&quot;&gt;\
 &lt;&lt;set _c1 to {qi:0, health:0, body:1, sense:1, alchemy:0, affinity:0, bonus:&quot;&quot;}&gt;&gt;\
@@ -920,6 +979,7 @@ The dog at the village shrine stands up when you pass, and it is not wagging.
 &lt;&lt;run setup.choose(_c1, &quot;shrine_dog:1&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c1)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;if $perkId is &quot;spirit_well&quot;&gt;&gt;
 &lt;div class=&quot;choice&quot;&gt;\
@@ -929,6 +989,7 @@ The dog at the village shrine stands up when you pass, and it is not wagging.
 &lt;&lt;run setup.choose(_c2, &quot;shrine_dog:2&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c2)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;/if&gt;&gt;</tw-passagedata><tw-passagedata pid="25" name="bullies" tags="" position="600,350" size="100,100">&lt;div class=&quot;scene-title&quot;&gt;The Lane&lt;/div&gt;
 
@@ -941,6 +1002,7 @@ Older children block the lane and want your shoes.
 &lt;&lt;run setup.choose(_c0, &quot;bullies:0&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c0)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;div class=&quot;choice&quot;&gt;\
 &lt;&lt;set _c1 to {qi:0, health:0, body:0, sense:1, alchemy:0, affinity:0, bonus:&quot;&quot;}&gt;&gt;\
@@ -948,7 +1010,8 @@ Older children block the lane and want your shoes.
 &lt;&lt;link _label1&gt;&gt;\
 &lt;&lt;run setup.choose(_c1, &quot;bullies:1&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
-&lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c1)&gt;&gt;&lt;&lt;if setup.line(&quot;bullies:1&quot;).learn&gt;&gt; · learn &lt;&lt;print setup.data.traits[setup.line(&quot;bullies:1&quot;).learn].name&gt;&gt;&lt;&lt;/if&gt;&gt;)&lt;/span&gt;\
+&lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c1)&gt;&gt;)&lt;/span&gt;\
+&lt;&lt;if setup.line(&quot;bullies:1&quot;).learn and $traits.indexOf(setup.line(&quot;bullies:1&quot;).learn) lt 0&gt;&gt;&lt;div class=&quot;learn&quot;&gt;Learn &lt;&lt;print setup.data.traits[setup.line(&quot;bullies:1&quot;).learn].name&gt;&gt;. &lt;&lt;print setup.data.traits[setup.line(&quot;bullies:1&quot;).learn].summary&gt;&gt;&lt;/div&gt;&lt;&lt;/if&gt;&gt;
 &lt;/div&gt;
 &lt;&lt;if $perkId is &quot;bone_forging&quot;&gt;&gt;
 &lt;div class=&quot;choice&quot;&gt;\
@@ -958,6 +1021,7 @@ Older children block the lane and want your shoes.
 &lt;&lt;run setup.choose(_c2, &quot;bullies:2&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c2)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;/if&gt;&gt;
 &lt;&lt;if $perkId is &quot;clear_mind&quot;&gt;&gt;
@@ -968,6 +1032,7 @@ Older children block the lane and want your shoes.
 &lt;&lt;run setup.choose(_c3, &quot;bullies:3&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c3)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;/if&gt;&gt;</tw-passagedata><tw-passagedata pid="26" name="iron_dummy" tags="" position="725,350" size="100,100">&lt;div class=&quot;scene-title&quot;&gt;The Iron Dummy&lt;/div&gt;
 
@@ -980,6 +1045,7 @@ Older children dare you to strike the iron dummy behind the militia yard.
 &lt;&lt;run setup.choose(_c0, &quot;iron_dummy:0&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c0)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;div class=&quot;choice&quot;&gt;\
 &lt;&lt;set _c1 to {qi:2, health:0, body:0, sense:1, alchemy:0, affinity:0, bonus:&quot;&quot;}&gt;&gt;\
@@ -987,7 +1053,8 @@ Older children dare you to strike the iron dummy behind the militia yard.
 &lt;&lt;link _label1&gt;&gt;\
 &lt;&lt;run setup.choose(_c1, &quot;iron_dummy:1&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
-&lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c1)&gt;&gt;&lt;&lt;if setup.line(&quot;iron_dummy:1&quot;).learn&gt;&gt; · learn &lt;&lt;print setup.data.traits[setup.line(&quot;iron_dummy:1&quot;).learn].name&gt;&gt;&lt;&lt;/if&gt;&gt;)&lt;/span&gt;\
+&lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c1)&gt;&gt;)&lt;/span&gt;\
+&lt;&lt;if setup.line(&quot;iron_dummy:1&quot;).learn and $traits.indexOf(setup.line(&quot;iron_dummy:1&quot;).learn) lt 0&gt;&gt;&lt;div class=&quot;learn&quot;&gt;Learn &lt;&lt;print setup.data.traits[setup.line(&quot;iron_dummy:1&quot;).learn].name&gt;&gt;. &lt;&lt;print setup.data.traits[setup.line(&quot;iron_dummy:1&quot;).learn].summary&gt;&gt;&lt;/div&gt;&lt;&lt;/if&gt;&gt;
 &lt;/div&gt;
 &lt;&lt;if $perkId is &quot;bone_forging&quot;&gt;&gt;
 &lt;div class=&quot;choice&quot;&gt;\
@@ -997,6 +1064,7 @@ Older children dare you to strike the iron dummy behind the militia yard.
 &lt;&lt;run setup.choose(_c2, &quot;iron_dummy:2&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c2)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;/if&gt;&gt;</tw-passagedata><tw-passagedata pid="27" name="market_coin" tags="" position="850,350" size="100,100">&lt;div class=&quot;scene-title&quot;&gt;The Market Coin&lt;/div&gt;
 
@@ -1009,6 +1077,7 @@ A coin shines in the mud between the cabbage stalls. Nobody is looking down.
 &lt;&lt;run setup.choose(_c0, &quot;market_coin:0&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c0)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;div class=&quot;choice&quot;&gt;\
 &lt;&lt;set _c1 to {qi:0, health:1, body:0, sense:0, alchemy:0, affinity:-4, bonus:&quot;&quot;}&gt;&gt;\
@@ -1017,6 +1086,7 @@ A coin shines in the mud between the cabbage stalls. Nobody is looking down.
 &lt;&lt;run setup.choose(_c1, &quot;market_coin:1&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c1)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;if $perkId is &quot;fate_thread&quot;&gt;&gt;
 &lt;div class=&quot;choice&quot;&gt;\
@@ -1026,6 +1096,7 @@ A coin shines in the mud between the cabbage stalls. Nobody is looking down.
 &lt;&lt;run setup.choose(_c2, &quot;market_coin:2&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c2)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;/if&gt;&gt;
 &lt;&lt;if $factionId is &quot;merchant&quot;&gt;&gt;
@@ -1036,6 +1107,7 @@ A coin shines in the mud between the cabbage stalls. Nobody is looking down.
 &lt;&lt;run setup.choose(_c3, &quot;market_coin:3&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c3)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;/if&gt;&gt;</tw-passagedata><tw-passagedata pid="28" name="opening_cycle" tags="" position="975,350" size="100,100">&lt;div class=&quot;scene-title&quot;&gt;Opening Cycle&lt;/div&gt;
 
@@ -1048,6 +1120,7 @@ You attempt the opening cycle of $artName. The first page smells like ink and ra
 &lt;&lt;run setup.choose(_c0, &quot;opening_cycle:0&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c0)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;div class=&quot;choice&quot;&gt;\
 &lt;&lt;set _c1 to {qi:0, health:0, body:0, sense:0, alchemy:0, affinity:0, bonus:&quot;art_best&quot;}&gt;&gt;\
@@ -1056,6 +1129,7 @@ You attempt the opening cycle of $artName. The first page smells like ink and ra
 &lt;&lt;run setup.choose(_c1, &quot;opening_cycle:1&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c1)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;if $perkId is &quot;clear_mind&quot;&gt;&gt;
 &lt;div class=&quot;choice&quot;&gt;\
@@ -1065,6 +1139,7 @@ You attempt the opening cycle of $artName. The first page smells like ink and ra
 &lt;&lt;run setup.choose(_c2, &quot;opening_cycle:2&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c2)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;/if&gt;&gt;
 &lt;&lt;if $perkId is &quot;spirit_well&quot;&gt;&gt;
@@ -1075,6 +1150,7 @@ You attempt the opening cycle of $artName. The first page smells like ink and ra
 &lt;&lt;run setup.choose(_c3, &quot;opening_cycle:3&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c3)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;/if&gt;&gt;
 &lt;&lt;if $traits.indexOf(&quot;still_breath&quot;) gte 0&gt;&gt;
@@ -1085,6 +1161,7 @@ You attempt the opening cycle of $artName. The first page smells like ink and ra
 &lt;&lt;run setup.choose(_c4, &quot;opening_cycle:4&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c4)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;/if&gt;&gt;</tw-passagedata><tw-passagedata pid="29" name="roof" tags="" position="1100,350" size="100,100">&lt;div class=&quot;scene-title&quot;&gt;Night on the Roof&lt;/div&gt;
 
@@ -1097,6 +1174,7 @@ You take $artName onto the tiles, where the village cannot see you fail.
 &lt;&lt;run setup.choose(_c0, &quot;roof:0&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c0)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;div class=&quot;choice&quot;&gt;\
 &lt;&lt;set _c1 to {qi:0, health:1, body:0, sense:0, alchemy:0, affinity:0, bonus:&quot;&quot;}&gt;&gt;\
@@ -1105,6 +1183,7 @@ You take $artName onto the tiles, where the village cannot see you fail.
 &lt;&lt;run setup.choose(_c1, &quot;roof:1&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c1)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;if $perkId is &quot;bone_forging&quot;&gt;&gt;
 &lt;div class=&quot;choice&quot;&gt;\
@@ -1114,6 +1193,7 @@ You take $artName onto the tiles, where the village cannot see you fail.
 &lt;&lt;run setup.choose(_c2, &quot;roof:2&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c2)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;/if&gt;&gt;
 &lt;&lt;if $traits.indexOf(&quot;sure_foot&quot;) gte 0&gt;&gt;
@@ -1124,6 +1204,7 @@ You take $artName onto the tiles, where the village cannot see you fail.
 &lt;&lt;run setup.choose(_c3, &quot;roof:3&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c3)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;/if&gt;&gt;</tw-passagedata><tw-passagedata pid="30" name="physician" tags="" position="1225,350" size="100,100">&lt;div class=&quot;scene-title&quot;&gt;The Wandering Physician&lt;/div&gt;
 
@@ -1136,6 +1217,7 @@ A physician sets her needles out on a cloth and does not tell you to leave.
 &lt;&lt;run setup.choose(_c0, &quot;physician:0&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c0)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;div class=&quot;choice&quot;&gt;\
 &lt;&lt;set _c1 to {qi:1, health:1, body:0, sense:0, alchemy:0, affinity:0, bonus:&quot;&quot;}&gt;&gt;\
@@ -1144,6 +1226,7 @@ A physician sets her needles out on a cloth and does not tell you to leave.
 &lt;&lt;run setup.choose(_c1, &quot;physician:1&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c1)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;if $perkId is &quot;cauldron_sense&quot;&gt;&gt;
 &lt;div class=&quot;choice&quot;&gt;\
@@ -1153,6 +1236,7 @@ A physician sets her needles out on a cloth and does not tell you to leave.
 &lt;&lt;run setup.choose(_c2, &quot;physician:2&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c2)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;/if&gt;&gt;
 &lt;&lt;if $traits.indexOf(&quot;steady_hands&quot;) gte 0&gt;&gt;
@@ -1163,6 +1247,7 @@ A physician sets her needles out on a cloth and does not tell you to leave.
 &lt;&lt;run setup.choose(_c3, &quot;physician:3&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c3)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;/if&gt;&gt;</tw-passagedata><tw-passagedata pid="31" name="river" tags="" position="100,475" size="100,100">&lt;div class=&quot;scene-title&quot;&gt;The River Current&lt;/div&gt;
 
@@ -1175,6 +1260,7 @@ The spring river is high. Someone dares the children to cross where the rope bri
 &lt;&lt;run setup.choose(_c0, &quot;river:0&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c0)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;div class=&quot;choice&quot;&gt;\
 &lt;&lt;set _c1 to {qi:0, health:0, body:0, sense:1, alchemy:0, affinity:2, bonus:&quot;&quot;}&gt;&gt;\
@@ -1183,6 +1269,7 @@ The spring river is high. Someone dares the children to cross where the rope bri
 &lt;&lt;run setup.choose(_c1, &quot;river:1&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c1)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;if $perkId is &quot;long_pulse&quot;&gt;&gt;
 &lt;div class=&quot;choice&quot;&gt;\
@@ -1192,6 +1279,7 @@ The spring river is high. Someone dares the children to cross where the rope bri
 &lt;&lt;run setup.choose(_c2, &quot;river:2&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c2)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;/if&gt;&gt;
 &lt;&lt;if $traits.indexOf(&quot;keen_ear&quot;) gte 0&gt;&gt;
@@ -1202,6 +1290,7 @@ The spring river is high. Someone dares the children to cross where the rope bri
 &lt;&lt;run setup.choose(_c3, &quot;river:3&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c3)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;/if&gt;&gt;</tw-passagedata><tw-passagedata pid="32" name="recruiter" tags="" position="225,475" size="100,100">&lt;div class=&quot;scene-title&quot;&gt;The Recruiter&#39;s Glance&lt;/div&gt;
 
@@ -1214,6 +1303,7 @@ A sect recruiter looks over the festival crowd and stops, briefly, on you. He is
 &lt;&lt;run setup.choose(_c0, &quot;recruiter:0&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c0)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;div class=&quot;choice&quot;&gt;\
 &lt;&lt;set _c1 to {qi:0, health:0, body:0, sense:2, alchemy:0, affinity:0, bonus:&quot;&quot;}&gt;&gt;\
@@ -1222,6 +1312,7 @@ A sect recruiter looks over the festival crowd and stops, briefly, on you. He is
 &lt;&lt;run setup.choose(_c1, &quot;recruiter:1&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c1)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;if $perkId is &quot;fate_thread&quot;&gt;&gt;
 &lt;div class=&quot;choice&quot;&gt;\
@@ -1231,6 +1322,7 @@ A sect recruiter looks over the festival crowd and stops, briefly, on you. He is
 &lt;&lt;run setup.choose(_c2, &quot;recruiter:2&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c2)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;/if&gt;&gt;
 &lt;&lt;if $factionId is &quot;sect&quot;&gt;&gt;
@@ -1241,6 +1333,7 @@ A sect recruiter looks over the festival crowd and stops, briefly, on you. He is
 &lt;&lt;run setup.choose(_c3, &quot;recruiter:3&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c3)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;/if&gt;&gt;</tw-passagedata><tw-passagedata pid="33" name="naming_day" tags="" position="350,475" size="100,100">&lt;div class=&quot;scene-title&quot;&gt;The Name&lt;/div&gt;
 
@@ -1253,6 +1346,7 @@ They say your name over a bowl of millet. You are expected to answer, somehow.
 &lt;&lt;run setup.choose(_c0, &quot;naming_day:0&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c0)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;div class=&quot;choice&quot;&gt;\
 &lt;&lt;set _c1 to {qi:0, health:1, body:1, sense:0, alchemy:0, affinity:0, bonus:&quot;&quot;}&gt;&gt;\
@@ -1261,6 +1355,7 @@ They say your name over a bowl of millet. You are expected to answer, somehow.
 &lt;&lt;run setup.choose(_c1, &quot;naming_day:1&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c1)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;if $perkId is &quot;spirit_well&quot;&gt;&gt;
 &lt;div class=&quot;choice&quot;&gt;\
@@ -1270,6 +1365,7 @@ They say your name over a bowl of millet. You are expected to answer, somehow.
 &lt;&lt;run setup.choose(_c2, &quot;naming_day:2&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c2)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;/if&gt;&gt;</tw-passagedata><tw-passagedata pid="34" name="rain_eaves" tags="" position="475,475" size="100,100">&lt;div class=&quot;scene-title&quot;&gt;Under the Eaves&lt;/div&gt;
 
@@ -1281,7 +1377,8 @@ Rain pins the village indoors. The drip off the eaves keeps a count.
 &lt;&lt;link _label0&gt;&gt;\
 &lt;&lt;run setup.choose(_c0, &quot;rain_eaves:0&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
-&lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c0)&gt;&gt;&lt;&lt;if setup.line(&quot;rain_eaves:0&quot;).learn&gt;&gt; · learn &lt;&lt;print setup.data.traits[setup.line(&quot;rain_eaves:0&quot;).learn].name&gt;&gt;&lt;&lt;/if&gt;&gt;)&lt;/span&gt;\
+&lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c0)&gt;&gt;)&lt;/span&gt;\
+&lt;&lt;if setup.line(&quot;rain_eaves:0&quot;).learn and $traits.indexOf(setup.line(&quot;rain_eaves:0&quot;).learn) lt 0&gt;&gt;&lt;div class=&quot;learn&quot;&gt;Learn &lt;&lt;print setup.data.traits[setup.line(&quot;rain_eaves:0&quot;).learn].name&gt;&gt;. &lt;&lt;print setup.data.traits[setup.line(&quot;rain_eaves:0&quot;).learn].summary&gt;&gt;&lt;/div&gt;&lt;&lt;/if&gt;&gt;
 &lt;/div&gt;
 &lt;div class=&quot;choice&quot;&gt;\
 &lt;&lt;set _c1 to {qi:0, health:0, body:1, sense:0, alchemy:0, affinity:0, bonus:&quot;&quot;}&gt;&gt;\
@@ -1289,7 +1386,8 @@ Rain pins the village indoors. The drip off the eaves keeps a count.
 &lt;&lt;link _label1&gt;&gt;\
 &lt;&lt;run setup.choose(_c1, &quot;rain_eaves:1&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
-&lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c1)&gt;&gt;&lt;&lt;if setup.line(&quot;rain_eaves:1&quot;).learn&gt;&gt; · learn &lt;&lt;print setup.data.traits[setup.line(&quot;rain_eaves:1&quot;).learn].name&gt;&gt;&lt;&lt;/if&gt;&gt;)&lt;/span&gt;\
+&lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c1)&gt;&gt;)&lt;/span&gt;\
+&lt;&lt;if setup.line(&quot;rain_eaves:1&quot;).learn and $traits.indexOf(setup.line(&quot;rain_eaves:1&quot;).learn) lt 0&gt;&gt;&lt;div class=&quot;learn&quot;&gt;Learn &lt;&lt;print setup.data.traits[setup.line(&quot;rain_eaves:1&quot;).learn].name&gt;&gt;. &lt;&lt;print setup.data.traits[setup.line(&quot;rain_eaves:1&quot;).learn].summary&gt;&gt;&lt;/div&gt;&lt;&lt;/if&gt;&gt;
 &lt;/div&gt;
 &lt;&lt;if $perkId is &quot;long_pulse&quot;&gt;&gt;
 &lt;div class=&quot;choice&quot;&gt;\
@@ -1299,6 +1397,7 @@ Rain pins the village indoors. The drip off the eaves keeps a count.
 &lt;&lt;run setup.choose(_c2, &quot;rain_eaves:2&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c2)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;/if&gt;&gt;</tw-passagedata><tw-passagedata pid="35" name="lullaby" tags="" position="600,475" size="100,100">&lt;div class=&quot;scene-title&quot;&gt;The Old Song&lt;/div&gt;
 
@@ -1311,6 +1410,7 @@ Grandmother&#39;s song has a line she never finishes. Tonight she waits to see i
 &lt;&lt;run setup.choose(_c0, &quot;lullaby:0&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c0)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;div class=&quot;choice&quot;&gt;\
 &lt;&lt;set _c1 to {qi:0, health:1, body:0, sense:0, alchemy:0, affinity:0, bonus:&quot;&quot;}&gt;&gt;\
@@ -1319,6 +1419,7 @@ Grandmother&#39;s song has a line she never finishes. Tonight she waits to see i
 &lt;&lt;run setup.choose(_c1, &quot;lullaby:1&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c1)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;if $perkId is &quot;clear_mind&quot;&gt;&gt;
 &lt;div class=&quot;choice&quot;&gt;\
@@ -1328,6 +1429,7 @@ Grandmother&#39;s song has a line she never finishes. Tonight she waits to see i
 &lt;&lt;run setup.choose(_c2, &quot;lullaby:2&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c2)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;/if&gt;&gt;</tw-passagedata><tw-passagedata pid="36" name="mud_cakes" tags="" position="725,475" size="100,100">&lt;div class=&quot;scene-title&quot;&gt;Mud Cakes&lt;/div&gt;
 
@@ -1339,7 +1441,8 @@ The ditch behind the bean rows is a kitchen, if nobody important is watching.
 &lt;&lt;link _label0&gt;&gt;\
 &lt;&lt;run setup.choose(_c0, &quot;mud_cakes:0&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
-&lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c0)&gt;&gt;&lt;&lt;if setup.line(&quot;mud_cakes:0&quot;).learn&gt;&gt; · learn &lt;&lt;print setup.data.traits[setup.line(&quot;mud_cakes:0&quot;).learn].name&gt;&gt;&lt;&lt;/if&gt;&gt;)&lt;/span&gt;\
+&lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c0)&gt;&gt;)&lt;/span&gt;\
+&lt;&lt;if setup.line(&quot;mud_cakes:0&quot;).learn and $traits.indexOf(setup.line(&quot;mud_cakes:0&quot;).learn) lt 0&gt;&gt;&lt;div class=&quot;learn&quot;&gt;Learn &lt;&lt;print setup.data.traits[setup.line(&quot;mud_cakes:0&quot;).learn].name&gt;&gt;. &lt;&lt;print setup.data.traits[setup.line(&quot;mud_cakes:0&quot;).learn].summary&gt;&gt;&lt;/div&gt;&lt;&lt;/if&gt;&gt;
 &lt;/div&gt;
 &lt;div class=&quot;choice&quot;&gt;\
 &lt;&lt;set _c1 to {qi:0, health:0, body:2, sense:0, alchemy:0, affinity:-1, bonus:&quot;&quot;}&gt;&gt;\
@@ -1348,6 +1451,7 @@ The ditch behind the bean rows is a kitchen, if nobody important is watching.
 &lt;&lt;run setup.choose(_c1, &quot;mud_cakes:1&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c1)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;if $perkId is &quot;cauldron_sense&quot;&gt;&gt;
 &lt;div class=&quot;choice&quot;&gt;\
@@ -1357,6 +1461,7 @@ The ditch behind the bean rows is a kitchen, if nobody important is watching.
 &lt;&lt;run setup.choose(_c2, &quot;mud_cakes:2&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c2)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;/if&gt;&gt;</tw-passagedata><tw-passagedata pid="37" name="kite_string" tags="" position="850,475" size="100,100">&lt;div class=&quot;scene-title&quot;&gt;The Kite&lt;/div&gt;
 
@@ -1369,6 +1474,7 @@ A paper kite is caught in the scholar tree. The string runs down into your hands
 &lt;&lt;run setup.choose(_c0, &quot;kite_string:0&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c0)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;div class=&quot;choice&quot;&gt;\
 &lt;&lt;set _c1 to {qi:0, health:0, body:0, sense:2, alchemy:0, affinity:2, bonus:&quot;&quot;}&gt;&gt;\
@@ -1377,6 +1483,7 @@ A paper kite is caught in the scholar tree. The string runs down into your hands
 &lt;&lt;run setup.choose(_c1, &quot;kite_string:1&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c1)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;if $perkId is &quot;clear_mind&quot;&gt;&gt;
 &lt;div class=&quot;choice&quot;&gt;\
@@ -1386,6 +1493,7 @@ A paper kite is caught in the scholar tree. The string runs down into your hands
 &lt;&lt;run setup.choose(_c2, &quot;kite_string:2&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c2)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;/if&gt;&gt;</tw-passagedata><tw-passagedata pid="38" name="fireflies" tags="" position="975,475" size="100,100">&lt;div class=&quot;scene-title&quot;&gt;Fireflies&lt;/div&gt;
 
@@ -1398,6 +1506,7 @@ The bean flowers are full of lights. Someone says they are spirits. Someone else
 &lt;&lt;run setup.choose(_c0, &quot;fireflies:0&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c0)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;div class=&quot;choice&quot;&gt;\
 &lt;&lt;set _c1 to {qi:0, health:0, body:1, sense:1, alchemy:0, affinity:0, bonus:&quot;&quot;}&gt;&gt;\
@@ -1406,6 +1515,7 @@ The bean flowers are full of lights. Someone says they are spirits. Someone else
 &lt;&lt;run setup.choose(_c1, &quot;fireflies:1&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c1)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;if $perkId is &quot;spirit_well&quot;&gt;&gt;
 &lt;div class=&quot;choice&quot;&gt;\
@@ -1414,7 +1524,8 @@ The bean flowers are full of lights. Someone says they are spirits. Someone else
 &lt;&lt;link _label2&gt;&gt;\
 &lt;&lt;run setup.choose(_c2, &quot;fireflies:2&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
-&lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c2)&gt;&gt;&lt;&lt;if setup.line(&quot;fireflies:2&quot;).learn&gt;&gt; · learn &lt;&lt;print setup.data.traits[setup.line(&quot;fireflies:2&quot;).learn].name&gt;&gt;&lt;&lt;/if&gt;&gt;)&lt;/span&gt;\
+&lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c2)&gt;&gt;)&lt;/span&gt;\
+&lt;&lt;if setup.line(&quot;fireflies:2&quot;).learn and $traits.indexOf(setup.line(&quot;fireflies:2&quot;).learn) lt 0&gt;&gt;&lt;div class=&quot;learn&quot;&gt;Learn &lt;&lt;print setup.data.traits[setup.line(&quot;fireflies:2&quot;).learn].name&gt;&gt;. &lt;&lt;print setup.data.traits[setup.line(&quot;fireflies:2&quot;).learn].summary&gt;&gt;&lt;/div&gt;&lt;&lt;/if&gt;&gt;
 &lt;/div&gt;
 &lt;&lt;/if&gt;&gt;</tw-passagedata><tw-passagedata pid="39" name="threshing" tags="" position="1100,475" size="100,100">&lt;div class=&quot;scene-title&quot;&gt;Threshing&lt;/div&gt;
 
@@ -1427,6 +1538,7 @@ The millet is down. Every child is a pair of hands, whether or not the hands are
 &lt;&lt;run setup.choose(_c0, &quot;threshing:0&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c0)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;div class=&quot;choice&quot;&gt;\
 &lt;&lt;set _c1 to {qi:0, health:0, body:1, sense:1, alchemy:0, affinity:0, bonus:&quot;&quot;}&gt;&gt;\
@@ -1434,7 +1546,8 @@ The millet is down. Every child is a pair of hands, whether or not the hands are
 &lt;&lt;link _label1&gt;&gt;\
 &lt;&lt;run setup.choose(_c1, &quot;threshing:1&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
-&lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c1)&gt;&gt;&lt;&lt;if setup.line(&quot;threshing:1&quot;).learn&gt;&gt; · learn &lt;&lt;print setup.data.traits[setup.line(&quot;threshing:1&quot;).learn].name&gt;&gt;&lt;&lt;/if&gt;&gt;)&lt;/span&gt;\
+&lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c1)&gt;&gt;)&lt;/span&gt;\
+&lt;&lt;if setup.line(&quot;threshing:1&quot;).learn and $traits.indexOf(setup.line(&quot;threshing:1&quot;).learn) lt 0&gt;&gt;&lt;div class=&quot;learn&quot;&gt;Learn &lt;&lt;print setup.data.traits[setup.line(&quot;threshing:1&quot;).learn].name&gt;&gt;. &lt;&lt;print setup.data.traits[setup.line(&quot;threshing:1&quot;).learn].summary&gt;&gt;&lt;/div&gt;&lt;&lt;/if&gt;&gt;
 &lt;/div&gt;
 &lt;&lt;if $perkId is &quot;fate_thread&quot;&gt;&gt;
 &lt;div class=&quot;choice&quot;&gt;\
@@ -1444,6 +1557,7 @@ The millet is down. Every child is a pair of hands, whether or not the hands are
 &lt;&lt;run setup.choose(_c2, &quot;threshing:2&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c2)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;/if&gt;&gt;</tw-passagedata><tw-passagedata pid="40" name="ghost_lantern" tags="" position="1225,475" size="100,100">&lt;div class=&quot;scene-title&quot;&gt;The Lantern&lt;/div&gt;
 
@@ -1456,6 +1570,7 @@ A paper lantern walks the grave path with nobody holding it. The other children 
 &lt;&lt;run setup.choose(_c0, &quot;ghost_lantern:0&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c0)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;div class=&quot;choice&quot;&gt;\
 &lt;&lt;set _c1 to {qi:0, health:0, body:0, sense:1, alchemy:0, affinity:4, bonus:&quot;&quot;}&gt;&gt;\
@@ -1464,6 +1579,7 @@ A paper lantern walks the grave path with nobody holding it. The other children 
 &lt;&lt;run setup.choose(_c1, &quot;ghost_lantern:1&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c1)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;if $traits.indexOf(&quot;keen_ear&quot;) gte 0&gt;&gt;
 &lt;div class=&quot;choice&quot;&gt;\
@@ -1473,6 +1589,7 @@ A paper lantern walks the grave path with nobody holding it. The other children 
 &lt;&lt;run setup.choose(_c2, &quot;ghost_lantern:2&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c2)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;/if&gt;&gt;</tw-passagedata><tw-passagedata pid="41" name="lost_shoe" tags="" position="100,600" size="100,100">&lt;div class=&quot;scene-title&quot;&gt;One Shoe&lt;/div&gt;
 
@@ -1485,6 +1602,7 @@ You come home with one shoe. The other is a story you will have to tell.
 &lt;&lt;run setup.choose(_c0, &quot;lost_shoe:0&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c0)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;div class=&quot;choice&quot;&gt;\
 &lt;&lt;set _c1 to {qi:0, health:0, body:0, sense:1, alchemy:0, affinity:2, bonus:&quot;&quot;}&gt;&gt;\
@@ -1493,6 +1611,7 @@ You come home with one shoe. The other is a story you will have to tell.
 &lt;&lt;run setup.choose(_c1, &quot;lost_shoe:1&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c1)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;if $traits.indexOf(&quot;sure_foot&quot;) gte 0&gt;&gt;
 &lt;div class=&quot;choice&quot;&gt;\
@@ -1502,6 +1621,7 @@ You come home with one shoe. The other is a story you will have to tell.
 &lt;&lt;run setup.choose(_c2, &quot;lost_shoe:2&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c2)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;/if&gt;&gt;</tw-passagedata><tw-passagedata pid="42" name="school_ink" tags="" position="225,600" size="100,100">&lt;div class=&quot;scene-title&quot;&gt;The Borrowed Brush&lt;/div&gt;
 
@@ -1514,6 +1634,7 @@ The village teacher lets the loud children leave. He leaves the ink open.
 &lt;&lt;run setup.choose(_c0, &quot;school_ink:0&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c0)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;div class=&quot;choice&quot;&gt;\
 &lt;&lt;set _c1 to {qi:0, health:0, body:0, sense:1, alchemy:0, affinity:1, bonus:&quot;&quot;}&gt;&gt;\
@@ -1522,6 +1643,7 @@ The village teacher lets the loud children leave. He leaves the ink open.
 &lt;&lt;run setup.choose(_c1, &quot;school_ink:1&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c1)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;if $perkId is &quot;clear_mind&quot;&gt;&gt;
 &lt;div class=&quot;choice&quot;&gt;\
@@ -1531,6 +1653,7 @@ The village teacher lets the loud children leave. He leaves the ink open.
 &lt;&lt;run setup.choose(_c2, &quot;school_ink:2&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c2)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;/if&gt;&gt;</tw-passagedata><tw-passagedata pid="43" name="ox_cart" tags="" position="350,600" size="100,100">&lt;div class=&quot;scene-title&quot;&gt;The Ox Cart&lt;/div&gt;
 
@@ -1543,6 +1666,7 @@ A cart loses a crate on the hill. The ox does not stop. The crate is still rolli
 &lt;&lt;run setup.choose(_c0, &quot;ox_cart:0&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c0)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;div class=&quot;choice&quot;&gt;\
 &lt;&lt;set _c1 to {qi:0, health:0, body:1, sense:1, alchemy:0, affinity:3, bonus:&quot;&quot;}&gt;&gt;\
@@ -1551,6 +1675,7 @@ A cart loses a crate on the hill. The ox does not stop. The crate is still rolli
 &lt;&lt;run setup.choose(_c1, &quot;ox_cart:1&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c1)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;if $perkId is &quot;bone_forging&quot;&gt;&gt;
 &lt;div class=&quot;choice&quot;&gt;\
@@ -1560,6 +1685,7 @@ A cart loses a crate on the hill. The ox does not stop. The crate is still rolli
 &lt;&lt;run setup.choose(_c2, &quot;ox_cart:2&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c2)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;/if&gt;&gt;</tw-passagedata><tw-passagedata pid="44" name="storm_cellar" tags="" position="475,600" size="100,100">&lt;div class=&quot;scene-title&quot;&gt;The Cellar&lt;/div&gt;
 
@@ -1571,7 +1697,8 @@ Hail drives the village underground. Someone left a lamp and a crack in the door
 &lt;&lt;link _label0&gt;&gt;\
 &lt;&lt;run setup.choose(_c0, &quot;storm_cellar:0&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
-&lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c0)&gt;&gt;&lt;&lt;if setup.line(&quot;storm_cellar:0&quot;).learn&gt;&gt; · learn &lt;&lt;print setup.data.traits[setup.line(&quot;storm_cellar:0&quot;).learn].name&gt;&gt;&lt;&lt;/if&gt;&gt;)&lt;/span&gt;\
+&lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c0)&gt;&gt;)&lt;/span&gt;\
+&lt;&lt;if setup.line(&quot;storm_cellar:0&quot;).learn and $traits.indexOf(setup.line(&quot;storm_cellar:0&quot;).learn) lt 0&gt;&gt;&lt;div class=&quot;learn&quot;&gt;Learn &lt;&lt;print setup.data.traits[setup.line(&quot;storm_cellar:0&quot;).learn].name&gt;&gt;. &lt;&lt;print setup.data.traits[setup.line(&quot;storm_cellar:0&quot;).learn].summary&gt;&gt;&lt;/div&gt;&lt;&lt;/if&gt;&gt;
 &lt;/div&gt;
 &lt;div class=&quot;choice&quot;&gt;\
 &lt;&lt;set _c1 to {qi:0, health:0, body:0, sense:2, alchemy:0, affinity:0, bonus:&quot;&quot;}&gt;&gt;\
@@ -1580,6 +1707,7 @@ Hail drives the village underground. Someone left a lamp and a crack in the door
 &lt;&lt;run setup.choose(_c1, &quot;storm_cellar:1&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c1)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;if $traits.indexOf(&quot;steady_hands&quot;) gte 0&gt;&gt;
 &lt;div class=&quot;choice&quot;&gt;\
@@ -1589,6 +1717,7 @@ Hail drives the village underground. Someone left a lamp and a crack in the door
 &lt;&lt;run setup.choose(_c2, &quot;storm_cellar:2&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c2)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;/if&gt;&gt;</tw-passagedata><tw-passagedata pid="45" name="festival_drum" tags="" position="600,600" size="100,100">&lt;div class=&quot;scene-title&quot;&gt;The Festival Drum&lt;/div&gt;
 
@@ -1601,6 +1730,7 @@ The year-gate festival needs hands on the drum. The militia drummer is late.
 &lt;&lt;run setup.choose(_c0, &quot;festival_drum:0&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c0)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;if $traits.indexOf(&quot;keen_ear&quot;) gte 0&gt;&gt;
 &lt;div class=&quot;choice&quot;&gt;\
@@ -1610,6 +1740,7 @@ The year-gate festival needs hands on the drum. The militia drummer is late.
 &lt;&lt;run setup.choose(_c1, &quot;festival_drum:1&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c1)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;/if&gt;&gt;
 &lt;&lt;if $perkId is &quot;bone_forging&quot;&gt;&gt;
@@ -1620,6 +1751,7 @@ The year-gate festival needs hands on the drum. The militia drummer is late.
 &lt;&lt;run setup.choose(_c2, &quot;festival_drum:2&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c2)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;/if&gt;&gt;</tw-passagedata><tw-passagedata pid="46" name="night_copy" tags="" position="725,600" size="100,100">&lt;div class=&quot;scene-title&quot;&gt;By the Lamp&lt;/div&gt;
 
@@ -1632,6 +1764,7 @@ Sleep is losing. $artName is not. The lamp smokes if you forget it.
 &lt;&lt;run setup.choose(_c0, &quot;night_copy:0&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c0)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;div class=&quot;choice&quot;&gt;\
 &lt;&lt;set _c1 to {qi:1, health:-1, body:1, sense:0, alchemy:0, affinity:0, bonus:&quot;&quot;}&gt;&gt;\
@@ -1640,6 +1773,7 @@ Sleep is losing. $artName is not. The lamp smokes if you forget it.
 &lt;&lt;run setup.choose(_c1, &quot;night_copy:1&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c1)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;if $traits.indexOf(&quot;still_breath&quot;) gte 0&gt;&gt;
 &lt;div class=&quot;choice&quot;&gt;\
@@ -1649,6 +1783,7 @@ Sleep is losing. $artName is not. The lamp smokes if you forget it.
 &lt;&lt;run setup.choose(_c2, &quot;night_copy:2&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c2)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;/if&gt;&gt;</tw-passagedata><tw-passagedata pid="47" name="sparring_post" tags="" position="850,600" size="100,100">&lt;div class=&quot;scene-title&quot;&gt;The Post&lt;/div&gt;
 
@@ -1661,6 +1796,7 @@ Behind the mill, someone has padded a post and told the youths it is a teacher.
 &lt;&lt;run setup.choose(_c0, &quot;sparring_post:0&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c0)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;div class=&quot;choice&quot;&gt;\
 &lt;&lt;set _c1 to {qi:0, health:0, body:1, sense:2, alchemy:0, affinity:0, bonus:&quot;&quot;}&gt;&gt;\
@@ -1669,6 +1805,7 @@ Behind the mill, someone has padded a post and told the youths it is a teacher.
 &lt;&lt;run setup.choose(_c1, &quot;sparring_post:1&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c1)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;div class=&quot;choice&quot;&gt;\
 &lt;&lt;set _c2 to {qi:2, health:0, body:1, sense:0, alchemy:0, affinity:0, bonus:&quot;&quot;}&gt;&gt;\
@@ -1677,6 +1814,7 @@ Behind the mill, someone has padded a post and told the youths it is a teacher.
 &lt;&lt;run setup.choose(_c2, &quot;sparring_post:2&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c2)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;</tw-passagedata><tw-passagedata pid="48" name="herb_slope" tags="" position="975,600" size="100,100">&lt;div class=&quot;scene-title&quot;&gt;The High Slope&lt;/div&gt;
 
 A bitter flower the physician wants grows where the goats will not walk.
@@ -1688,6 +1826,7 @@ A bitter flower the physician wants grows where the goats will not walk.
 &lt;&lt;run setup.choose(_c0, &quot;herb_slope:0&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c0)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;div class=&quot;choice&quot;&gt;\
 &lt;&lt;set _c1 to {qi:0, health:0, body:0, sense:2, alchemy:0, affinity:2, bonus:&quot;&quot;}&gt;&gt;\
@@ -1696,6 +1835,7 @@ A bitter flower the physician wants grows where the goats will not walk.
 &lt;&lt;run setup.choose(_c1, &quot;herb_slope:1&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c1)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;if $traits.indexOf(&quot;steady_hands&quot;) gte 0&gt;&gt;
 &lt;div class=&quot;choice&quot;&gt;\
@@ -1705,6 +1845,7 @@ A bitter flower the physician wants grows where the goats will not walk.
 &lt;&lt;run setup.choose(_c2, &quot;herb_slope:2&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c2)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;/if&gt;&gt;</tw-passagedata><tw-passagedata pid="49" name="bridge_market" tags="" position="1100,600" size="100,100">&lt;div class=&quot;scene-title&quot;&gt;Market on the Bridge&lt;/div&gt;
 
@@ -1717,6 +1858,7 @@ A downriver trader spreads blades, thread, and rumors on the bridge planks.
 &lt;&lt;run setup.choose(_c0, &quot;bridge_market:0&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c0)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;div class=&quot;choice&quot;&gt;\
 &lt;&lt;set _c1 to {qi:0, health:0, body:1, sense:1, alchemy:0, affinity:2, bonus:&quot;&quot;}&gt;&gt;\
@@ -1725,6 +1867,7 @@ A downriver trader spreads blades, thread, and rumors on the bridge planks.
 &lt;&lt;run setup.choose(_c1, &quot;bridge_market:1&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c1)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;if $traits.indexOf(&quot;steady_hands&quot;) gte 0&gt;&gt;
 &lt;div class=&quot;choice&quot;&gt;\
@@ -1734,6 +1877,7 @@ A downriver trader spreads blades, thread, and rumors on the bridge planks.
 &lt;&lt;run setup.choose(_c2, &quot;bridge_market:2&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c2)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;/if&gt;&gt;</tw-passagedata><tw-passagedata pid="50" name="ancestor_cough" tags="" position="1225,600" size="100,100">&lt;div class=&quot;scene-title&quot;&gt;The Long Cough&lt;/div&gt;
 
@@ -1746,6 +1890,7 @@ Grandfather&#39;s cough fills the ancestral hall. The incense is not helping.
 &lt;&lt;run setup.choose(_c0, &quot;ancestor_cough:0&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c0)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;div class=&quot;choice&quot;&gt;\
 &lt;&lt;set _c1 to {qi:0, health:1, body:0, sense:0, alchemy:2, affinity:3, bonus:&quot;&quot;}&gt;&gt;\
@@ -1754,6 +1899,7 @@ Grandfather&#39;s cough fills the ancestral hall. The incense is not helping.
 &lt;&lt;run setup.choose(_c1, &quot;ancestor_cough:1&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c1)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;if $perkId is &quot;long_pulse&quot;&gt;&gt;
 &lt;div class=&quot;choice&quot;&gt;\
@@ -1763,6 +1909,7 @@ Grandfather&#39;s cough fills the ancestral hall. The incense is not helping.
 &lt;&lt;run setup.choose(_c2, &quot;ancestor_cough:2&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c2)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;/if&gt;&gt;</tw-passagedata><tw-passagedata pid="51" name="civilian_road" tags="" position="100,725" size="100,100">&lt;div class=&quot;scene-title&quot;&gt;The Field Road&lt;/div&gt;
 
@@ -1775,6 +1922,7 @@ You stayed. The village pretends not to be relieved, and feeds you anyway.
 &lt;&lt;run setup.choose(_c0, &quot;civilian_road:0&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c0)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;div class=&quot;choice&quot;&gt;\
 &lt;&lt;set _c1 to {qi:0, health:0, body:0, sense:2, alchemy:0, affinity:4, bonus:&quot;&quot;}&gt;&gt;\
@@ -1783,6 +1931,7 @@ You stayed. The village pretends not to be relieved, and feeds you anyway.
 &lt;&lt;run setup.choose(_c1, &quot;civilian_road:1&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c1)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;div class=&quot;choice&quot;&gt;\
 &lt;&lt;set _c2 to {qi:1, health:0, body:0, sense:1, alchemy:0, affinity:0, bonus:&quot;&quot;}&gt;&gt;\
@@ -1791,6 +1940,7 @@ You stayed. The village pretends not to be relieved, and feeds you anyway.
 &lt;&lt;run setup.choose(_c2, &quot;civilian_road:2&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c2)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;</tw-passagedata><tw-passagedata pid="52" name="merchant_road" tags="" position="225,725" size="100,100">&lt;div class=&quot;scene-title&quot;&gt;The First Ledger&lt;/div&gt;
 
 The house gives you a route, a wrap of samples, and a warning about smiling too early.
@@ -1802,6 +1952,7 @@ The house gives you a route, a wrap of samples, and a warning about smiling too 
 &lt;&lt;run setup.choose(_c0, &quot;merchant_road:0&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c0)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;div class=&quot;choice&quot;&gt;\
 &lt;&lt;set _c1 to {qi:0, health:0, body:0, sense:2, alchemy:0, affinity:2, bonus:&quot;&quot;}&gt;&gt;\
@@ -1810,6 +1961,7 @@ The house gives you a route, a wrap of samples, and a warning about smiling too 
 &lt;&lt;run setup.choose(_c1, &quot;merchant_road:1&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c1)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;if $traits.indexOf(&quot;keen_ear&quot;) gte 0&gt;&gt;
 &lt;div class=&quot;choice&quot;&gt;\
@@ -1819,6 +1971,7 @@ The house gives you a route, a wrap of samples, and a warning about smiling too 
 &lt;&lt;run setup.choose(_c2, &quot;merchant_road:2&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c2)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;/if&gt;&gt;</tw-passagedata><tw-passagedata pid="53" name="military_road" tags="" position="350,725" size="100,100">&lt;div class=&quot;scene-title&quot;&gt;The First Watch&lt;/div&gt;
 
@@ -1831,6 +1984,7 @@ The wall is colder than it looked from the lane. Your name is on a slate now.
 &lt;&lt;run setup.choose(_c0, &quot;military_road:0&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c0)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;div class=&quot;choice&quot;&gt;\
 &lt;&lt;set _c1 to {qi:0, health:0, body:2, sense:0, alchemy:0, affinity:0, bonus:&quot;&quot;}&gt;&gt;\
@@ -1839,6 +1993,7 @@ The wall is colder than it looked from the lane. Your name is on a slate now.
 &lt;&lt;run setup.choose(_c1, &quot;military_road:1&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c1)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;if $traits.indexOf(&quot;sure_foot&quot;) gte 0&gt;&gt;
 &lt;div class=&quot;choice&quot;&gt;\
@@ -1848,6 +2003,7 @@ The wall is colder than it looked from the lane. Your name is on a slate now.
 &lt;&lt;run setup.choose(_c2, &quot;military_road:2&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c2)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;/if&gt;&gt;</tw-passagedata><tw-passagedata pid="54" name="sect_road" tags="" position="475,725" size="100,100">&lt;div class=&quot;scene-title&quot;&gt;The Outer Court&lt;/div&gt;
 
@@ -1860,6 +2016,7 @@ The mountain takes your old shoes at the gate and issues you silence.
 &lt;&lt;run setup.choose(_c0, &quot;sect_road:0&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c0)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;div class=&quot;choice&quot;&gt;\
 &lt;&lt;set _c1 to {qi:1, health:0, body:1, sense:0, alchemy:0, affinity:0, bonus:&quot;&quot;}&gt;&gt;\
@@ -1868,6 +2025,7 @@ The mountain takes your old shoes at the gate and issues you silence.
 &lt;&lt;run setup.choose(_c1, &quot;sect_road:1&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c1)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;if $traits.indexOf(&quot;still_breath&quot;) gte 0&gt;&gt;
 &lt;div class=&quot;choice&quot;&gt;\
@@ -1877,6 +2035,7 @@ The mountain takes your old shoes at the gate and issues you silence.
 &lt;&lt;run setup.choose(_c2, &quot;sect_road:2&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c2)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;/if&gt;&gt;</tw-passagedata><tw-passagedata pid="55" name="farewell" tags="" position="600,725" size="100,100">&lt;div class=&quot;scene-title&quot;&gt;The Last Morning&lt;/div&gt;
 
@@ -1889,6 +2048,7 @@ Twelve years fit in one bundle. The road past the gate is finally for you.
 &lt;&lt;run setup.choose(_c0, &quot;farewell:0&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c0)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;div class=&quot;choice&quot;&gt;\
 &lt;&lt;set _c1 to {qi:2, health:0, body:0, sense:0, alchemy:0, affinity:2, bonus:&quot;&quot;}&gt;&gt;\
@@ -1897,6 +2057,7 @@ Twelve years fit in one bundle. The road past the gate is finally for you.
 &lt;&lt;run setup.choose(_c1, &quot;farewell:1&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c1)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;if $traits.indexOf(&quot;keen_ear&quot;) gte 0&gt;&gt;
 &lt;div class=&quot;choice&quot;&gt;\
@@ -1906,6 +2067,7 @@ Twelve years fit in one bundle. The road past the gate is finally for you.
 &lt;&lt;run setup.choose(_c2, &quot;farewell:2&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c2)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;/if&gt;&gt;
 &lt;&lt;if $traits.indexOf(&quot;sure_foot&quot;) gte 0&gt;&gt;
@@ -1916,6 +2078,7 @@ Twelve years fit in one bundle. The road past the gate is finally for you.
 &lt;&lt;run setup.choose(_c3, &quot;farewell:3&quot;)&gt;&gt;\
 &lt;&lt;goto &quot;Outcome&quot;&gt;&gt;\
 &lt;&lt;/link&gt;&gt; &lt;span class=&quot;hint&quot;&gt;(&lt;&lt;print setup.preview(_c3)&gt;&gt;)&lt;/span&gt;\
+
 &lt;/div&gt;
 &lt;&lt;/if&gt;&gt;</tw-passagedata></tw-storydata>
 	<script id="script-sugarcube" type="text/javascript">

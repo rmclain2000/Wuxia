@@ -12,3 +12,5 @@ class TwineExportTests(unittest.TestCase):
         self.assertIn(":: farewell", text)
         self.assertIn(":: FactionGate", text)
         self.assertIn("Keen Ear", text)
+        self.assertIn("setup.showTraits", text)
+        self.assertIn(".summary>>", text)

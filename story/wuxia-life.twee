@@ -59,6 +59,7 @@ Wuxia Life
 <<if $traits.length gt 0>>
 <div class="sheet-gap"></div>
 <div class="sheet-traits"><<print setup.traitLine()>></div>
+<div class="trait-menu"><<link "What they do">><<run setup.showTraits()>><</link>></div>
 <</if>>
 </div>
 
@@ -107,6 +108,21 @@ setup.traitLine = function () {
 	return State.variables.traits.map(function (id) {
 		return setup.data.traits[id].name;
 	}).join(", ");
+};
+
+setup.showTraits = function () {
+	var owned = State.variables.traits;
+	Dialog.setup("Traits");
+	if (!owned.length) {
+		Dialog.wiki("Nothing learned yet.");
+		Dialog.open();
+		return;
+	}
+	Dialog.wiki(owned.map(function (id) {
+		var trait = setup.data.traits[id];
+		return "''" + trait.name + "''\n" + trait.summary;
+	}).join("\n\n"));
+	Dialog.open();
 };
 
 setup.esc = function (text) {
@@ -388,6 +404,18 @@ body {
 	line-height: 1.4;
 	color: #f0d7a2;
 }
+#ui-bar #story-caption .trait-menu {
+	margin-top: 0.45em;
+}
+#ui-bar #story-caption .trait-menu a {
+	color: #f0d7a2;
+	font-size: 0.92rem;
+}
+.learn {
+	color: #6f6254;
+	font-size: 0.95rem;
+	margin-top: 0.2em;
+}
 .scene-title {
 	font-size: 1.35rem;
 	margin: 0 0 0.6em;
@@ -621,6 +649,7 @@ You roll in your sleep and the crib rail does not catch you.
 <<run setup.choose(_c0, "crib:0")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+
 </div>
 <div class="choice">\
 <<set _c1 to {qi:0, health:0, body:0, sense:1, alchemy:0, affinity:0, bonus:""}>>\
@@ -628,7 +657,8 @@ You roll in your sleep and the crib rail does not catch you.
 <<link _label1>>\
 <<run setup.choose(_c1, "crib:1")>>\
 <<goto "Outcome">>\
-<</link>> <span class="hint">(<<print setup.preview(_c1)>><<if setup.line("crib:1").learn>> · learn <<print setup.data.traits[setup.line("crib:1").learn].name>><</if>>)</span>\
+<</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+<<if setup.line("crib:1").learn and $traits.indexOf(setup.line("crib:1").learn) lt 0>><div class="learn">Learn <<print setup.data.traits[setup.line("crib:1").learn].name>>. <<print setup.data.traits[setup.line("crib:1").learn].summary>></div><</if>>
 </div>
 <<if $perkId is "bone_forging">>
 <div class="choice">\
@@ -638,6 +668,7 @@ You roll in your sleep and the crib rail does not catch you.
 <<run setup.choose(_c2, "crib:2")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+
 </div>
 <</if>>
 :: first_steps
@@ -652,6 +683,7 @@ Your legs decide they are finished with crawling.
 <<run setup.choose(_c0, "first_steps:0")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+
 </div>
 <div class="choice">\
 <<set _c1 to {qi:1, health:0, body:0, sense:1, alchemy:0, affinity:0, bonus:""}>>\
@@ -660,6 +692,7 @@ Your legs decide they are finished with crawling.
 <<run setup.choose(_c1, "first_steps:1")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+
 </div>
 <<if $perkId is "long_pulse">>
 <div class="choice">\
@@ -669,6 +702,7 @@ Your legs decide they are finished with crawling.
 <<run setup.choose(_c2, "first_steps:2")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+
 </div>
 <</if>>
 :: fever_night
@@ -683,6 +717,7 @@ A fever lights the cottage. Someone presses a bitter cup to your mouth.
 <<run setup.choose(_c0, "fever_night:0")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+
 </div>
 <div class="choice">\
 <<set _c1 to {qi:0, health:1, body:0, sense:0, alchemy:1, affinity:0, bonus:""}>>\
@@ -691,6 +726,7 @@ A fever lights the cottage. Someone presses a bitter cup to your mouth.
 <<run setup.choose(_c1, "fever_night:1")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+
 </div>
 <<if $perkId is "cauldron_sense">>
 <div class="choice">\
@@ -700,6 +736,7 @@ A fever lights the cottage. Someone presses a bitter cup to your mouth.
 <<run setup.choose(_c2, "fever_night:2")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+
 </div>
 <</if>>
 <<if $perkId is "spirit_well">>
@@ -710,6 +747,7 @@ A fever lights the cottage. Someone presses a bitter cup to your mouth.
 <<run setup.choose(_c3, "fever_night:3")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c3)>>)</span>\
+
 </div>
 <</if>>
 :: lost_woods
@@ -724,6 +762,7 @@ A game of hide-and-seek ends when the path behind you is gone.
 <<run setup.choose(_c0, "lost_woods:0")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+
 </div>
 <div class="choice">\
 <<set _c1 to {qi:0, health:0, body:0, sense:2, alchemy:0, affinity:0, bonus:""}>>\
@@ -731,7 +770,8 @@ A game of hide-and-seek ends when the path behind you is gone.
 <<link _label1>>\
 <<run setup.choose(_c1, "lost_woods:1")>>\
 <<goto "Outcome">>\
-<</link>> <span class="hint">(<<print setup.preview(_c1)>><<if setup.line("lost_woods:1").learn>> · learn <<print setup.data.traits[setup.line("lost_woods:1").learn].name>><</if>>)</span>\
+<</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+<<if setup.line("lost_woods:1").learn and $traits.indexOf(setup.line("lost_woods:1").learn) lt 0>><div class="learn">Learn <<print setup.data.traits[setup.line("lost_woods:1").learn].name>>. <<print setup.data.traits[setup.line("lost_woods:1").learn].summary>></div><</if>>
 </div>
 <<if $perkId is "clear_mind">>
 <div class="choice">\
@@ -741,6 +781,7 @@ A game of hide-and-seek ends when the path behind you is gone.
 <<run setup.choose(_c2, "lost_woods:2")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+
 </div>
 <</if>>
 <<if $perkId is "fate_thread">>
@@ -751,6 +792,7 @@ A game of hide-and-seek ends when the path behind you is gone.
 <<run setup.choose(_c3, "lost_woods:3")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c3)>>)</span>\
+
 </div>
 <</if>>
 :: herbalist
@@ -764,7 +806,8 @@ A traveling herbalist lets you handle her basket of roots while she bargains.
 <<link _label0>>\
 <<run setup.choose(_c0, "herbalist:0")>>\
 <<goto "Outcome">>\
-<</link>> <span class="hint">(<<print setup.preview(_c0)>><<if setup.line("herbalist:0").learn>> · learn <<print setup.data.traits[setup.line("herbalist:0").learn].name>><</if>>)</span>\
+<</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+<<if setup.line("herbalist:0").learn and $traits.indexOf(setup.line("herbalist:0").learn) lt 0>><div class="learn">Learn <<print setup.data.traits[setup.line("herbalist:0").learn].name>>. <<print setup.data.traits[setup.line("herbalist:0").learn].summary>></div><</if>>
 </div>
 <div class="choice">\
 <<set _c1 to {qi:0, health:-1, body:0, sense:2, alchemy:0, affinity:0, bonus:""}>>\
@@ -773,6 +816,7 @@ A traveling herbalist lets you handle her basket of roots while she bargains.
 <<run setup.choose(_c1, "herbalist:1")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+
 </div>
 <<if $perkId is "cauldron_sense">>
 <div class="choice">\
@@ -782,6 +826,7 @@ A traveling herbalist lets you handle her basket of roots while she bargains.
 <<run setup.choose(_c2, "herbalist:2")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+
 </div>
 <</if>>
 <<if $subfactionId is "herb_stall">>
@@ -792,6 +837,7 @@ A traveling herbalist lets you handle her basket of roots while she bargains.
 <<run setup.choose(_c3, "herbalist:3")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c3)>>)</span>\
+
 </div>
 <</if>>
 :: shrine_dog
@@ -806,6 +852,7 @@ The dog at the village shrine stands up when you pass, and it is not wagging.
 <<run setup.choose(_c0, "shrine_dog:0")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+
 </div>
 <div class="choice">\
 <<set _c1 to {qi:0, health:0, body:1, sense:1, alchemy:0, affinity:0, bonus:""}>>\
@@ -814,6 +861,7 @@ The dog at the village shrine stands up when you pass, and it is not wagging.
 <<run setup.choose(_c1, "shrine_dog:1")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+
 </div>
 <<if $perkId is "spirit_well">>
 <div class="choice">\
@@ -823,6 +871,7 @@ The dog at the village shrine stands up when you pass, and it is not wagging.
 <<run setup.choose(_c2, "shrine_dog:2")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+
 </div>
 <</if>>
 :: bullies
@@ -837,6 +886,7 @@ Older children block the lane and want your shoes.
 <<run setup.choose(_c0, "bullies:0")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+
 </div>
 <div class="choice">\
 <<set _c1 to {qi:0, health:0, body:0, sense:1, alchemy:0, affinity:0, bonus:""}>>\
@@ -844,7 +894,8 @@ Older children block the lane and want your shoes.
 <<link _label1>>\
 <<run setup.choose(_c1, "bullies:1")>>\
 <<goto "Outcome">>\
-<</link>> <span class="hint">(<<print setup.preview(_c1)>><<if setup.line("bullies:1").learn>> · learn <<print setup.data.traits[setup.line("bullies:1").learn].name>><</if>>)</span>\
+<</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+<<if setup.line("bullies:1").learn and $traits.indexOf(setup.line("bullies:1").learn) lt 0>><div class="learn">Learn <<print setup.data.traits[setup.line("bullies:1").learn].name>>. <<print setup.data.traits[setup.line("bullies:1").learn].summary>></div><</if>>
 </div>
 <<if $perkId is "bone_forging">>
 <div class="choice">\
@@ -854,6 +905,7 @@ Older children block the lane and want your shoes.
 <<run setup.choose(_c2, "bullies:2")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+
 </div>
 <</if>>
 <<if $perkId is "clear_mind">>
@@ -864,6 +916,7 @@ Older children block the lane and want your shoes.
 <<run setup.choose(_c3, "bullies:3")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c3)>>)</span>\
+
 </div>
 <</if>>
 :: iron_dummy
@@ -878,6 +931,7 @@ Older children dare you to strike the iron dummy behind the militia yard.
 <<run setup.choose(_c0, "iron_dummy:0")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+
 </div>
 <div class="choice">\
 <<set _c1 to {qi:2, health:0, body:0, sense:1, alchemy:0, affinity:0, bonus:""}>>\
@@ -885,7 +939,8 @@ Older children dare you to strike the iron dummy behind the militia yard.
 <<link _label1>>\
 <<run setup.choose(_c1, "iron_dummy:1")>>\
 <<goto "Outcome">>\
-<</link>> <span class="hint">(<<print setup.preview(_c1)>><<if setup.line("iron_dummy:1").learn>> · learn <<print setup.data.traits[setup.line("iron_dummy:1").learn].name>><</if>>)</span>\
+<</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+<<if setup.line("iron_dummy:1").learn and $traits.indexOf(setup.line("iron_dummy:1").learn) lt 0>><div class="learn">Learn <<print setup.data.traits[setup.line("iron_dummy:1").learn].name>>. <<print setup.data.traits[setup.line("iron_dummy:1").learn].summary>></div><</if>>
 </div>
 <<if $perkId is "bone_forging">>
 <div class="choice">\
@@ -895,6 +950,7 @@ Older children dare you to strike the iron dummy behind the militia yard.
 <<run setup.choose(_c2, "iron_dummy:2")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+
 </div>
 <</if>>
 :: market_coin
@@ -909,6 +965,7 @@ A coin shines in the mud between the cabbage stalls. Nobody is looking down.
 <<run setup.choose(_c0, "market_coin:0")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+
 </div>
 <div class="choice">\
 <<set _c1 to {qi:0, health:1, body:0, sense:0, alchemy:0, affinity:-4, bonus:""}>>\
@@ -917,6 +974,7 @@ A coin shines in the mud between the cabbage stalls. Nobody is looking down.
 <<run setup.choose(_c1, "market_coin:1")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+
 </div>
 <<if $perkId is "fate_thread">>
 <div class="choice">\
@@ -926,6 +984,7 @@ A coin shines in the mud between the cabbage stalls. Nobody is looking down.
 <<run setup.choose(_c2, "market_coin:2")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+
 </div>
 <</if>>
 <<if $factionId is "merchant">>
@@ -936,6 +995,7 @@ A coin shines in the mud between the cabbage stalls. Nobody is looking down.
 <<run setup.choose(_c3, "market_coin:3")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c3)>>)</span>\
+
 </div>
 <</if>>
 :: opening_cycle
@@ -950,6 +1010,7 @@ You attempt the opening cycle of $artName. The first page smells like ink and ra
 <<run setup.choose(_c0, "opening_cycle:0")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+
 </div>
 <div class="choice">\
 <<set _c1 to {qi:0, health:0, body:0, sense:0, alchemy:0, affinity:0, bonus:"art_best"}>>\
@@ -958,6 +1019,7 @@ You attempt the opening cycle of $artName. The first page smells like ink and ra
 <<run setup.choose(_c1, "opening_cycle:1")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+
 </div>
 <<if $perkId is "clear_mind">>
 <div class="choice">\
@@ -967,6 +1029,7 @@ You attempt the opening cycle of $artName. The first page smells like ink and ra
 <<run setup.choose(_c2, "opening_cycle:2")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+
 </div>
 <</if>>
 <<if $perkId is "spirit_well">>
@@ -977,6 +1040,7 @@ You attempt the opening cycle of $artName. The first page smells like ink and ra
 <<run setup.choose(_c3, "opening_cycle:3")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c3)>>)</span>\
+
 </div>
 <</if>>
 <<if $traits.indexOf("still_breath") gte 0>>
@@ -987,6 +1051,7 @@ You attempt the opening cycle of $artName. The first page smells like ink and ra
 <<run setup.choose(_c4, "opening_cycle:4")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c4)>>)</span>\
+
 </div>
 <</if>>
 :: roof
@@ -1001,6 +1066,7 @@ You take $artName onto the tiles, where the village cannot see you fail.
 <<run setup.choose(_c0, "roof:0")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+
 </div>
 <div class="choice">\
 <<set _c1 to {qi:0, health:1, body:0, sense:0, alchemy:0, affinity:0, bonus:""}>>\
@@ -1009,6 +1075,7 @@ You take $artName onto the tiles, where the village cannot see you fail.
 <<run setup.choose(_c1, "roof:1")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+
 </div>
 <<if $perkId is "bone_forging">>
 <div class="choice">\
@@ -1018,6 +1085,7 @@ You take $artName onto the tiles, where the village cannot see you fail.
 <<run setup.choose(_c2, "roof:2")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+
 </div>
 <</if>>
 <<if $traits.indexOf("sure_foot") gte 0>>
@@ -1028,6 +1096,7 @@ You take $artName onto the tiles, where the village cannot see you fail.
 <<run setup.choose(_c3, "roof:3")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c3)>>)</span>\
+
 </div>
 <</if>>
 :: physician
@@ -1042,6 +1111,7 @@ A physician sets her needles out on a cloth and does not tell you to leave.
 <<run setup.choose(_c0, "physician:0")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+
 </div>
 <div class="choice">\
 <<set _c1 to {qi:1, health:1, body:0, sense:0, alchemy:0, affinity:0, bonus:""}>>\
@@ -1050,6 +1120,7 @@ A physician sets her needles out on a cloth and does not tell you to leave.
 <<run setup.choose(_c1, "physician:1")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+
 </div>
 <<if $perkId is "cauldron_sense">>
 <div class="choice">\
@@ -1059,6 +1130,7 @@ A physician sets her needles out on a cloth and does not tell you to leave.
 <<run setup.choose(_c2, "physician:2")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+
 </div>
 <</if>>
 <<if $traits.indexOf("steady_hands") gte 0>>
@@ -1069,6 +1141,7 @@ A physician sets her needles out on a cloth and does not tell you to leave.
 <<run setup.choose(_c3, "physician:3")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c3)>>)</span>\
+
 </div>
 <</if>>
 :: river
@@ -1083,6 +1156,7 @@ The spring river is high. Someone dares the children to cross where the rope bri
 <<run setup.choose(_c0, "river:0")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+
 </div>
 <div class="choice">\
 <<set _c1 to {qi:0, health:0, body:0, sense:1, alchemy:0, affinity:2, bonus:""}>>\
@@ -1091,6 +1165,7 @@ The spring river is high. Someone dares the children to cross where the rope bri
 <<run setup.choose(_c1, "river:1")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+
 </div>
 <<if $perkId is "long_pulse">>
 <div class="choice">\
@@ -1100,6 +1175,7 @@ The spring river is high. Someone dares the children to cross where the rope bri
 <<run setup.choose(_c2, "river:2")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+
 </div>
 <</if>>
 <<if $traits.indexOf("keen_ear") gte 0>>
@@ -1110,6 +1186,7 @@ The spring river is high. Someone dares the children to cross where the rope bri
 <<run setup.choose(_c3, "river:3")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c3)>>)</span>\
+
 </div>
 <</if>>
 :: recruiter
@@ -1124,6 +1201,7 @@ A sect recruiter looks over the festival crowd and stops, briefly, on you. He is
 <<run setup.choose(_c0, "recruiter:0")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+
 </div>
 <div class="choice">\
 <<set _c1 to {qi:0, health:0, body:0, sense:2, alchemy:0, affinity:0, bonus:""}>>\
@@ -1132,6 +1210,7 @@ A sect recruiter looks over the festival crowd and stops, briefly, on you. He is
 <<run setup.choose(_c1, "recruiter:1")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+
 </div>
 <<if $perkId is "fate_thread">>
 <div class="choice">\
@@ -1141,6 +1220,7 @@ A sect recruiter looks over the festival crowd and stops, briefly, on you. He is
 <<run setup.choose(_c2, "recruiter:2")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+
 </div>
 <</if>>
 <<if $factionId is "sect">>
@@ -1151,6 +1231,7 @@ A sect recruiter looks over the festival crowd and stops, briefly, on you. He is
 <<run setup.choose(_c3, "recruiter:3")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c3)>>)</span>\
+
 </div>
 <</if>>
 :: naming_day
@@ -1165,6 +1246,7 @@ They say your name over a bowl of millet. You are expected to answer, somehow.
 <<run setup.choose(_c0, "naming_day:0")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+
 </div>
 <div class="choice">\
 <<set _c1 to {qi:0, health:1, body:1, sense:0, alchemy:0, affinity:0, bonus:""}>>\
@@ -1173,6 +1255,7 @@ They say your name over a bowl of millet. You are expected to answer, somehow.
 <<run setup.choose(_c1, "naming_day:1")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+
 </div>
 <<if $perkId is "spirit_well">>
 <div class="choice">\
@@ -1182,6 +1265,7 @@ They say your name over a bowl of millet. You are expected to answer, somehow.
 <<run setup.choose(_c2, "naming_day:2")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+
 </div>
 <</if>>
 :: rain_eaves
@@ -1195,7 +1279,8 @@ Rain pins the village indoors. The drip off the eaves keeps a count.
 <<link _label0>>\
 <<run setup.choose(_c0, "rain_eaves:0")>>\
 <<goto "Outcome">>\
-<</link>> <span class="hint">(<<print setup.preview(_c0)>><<if setup.line("rain_eaves:0").learn>> · learn <<print setup.data.traits[setup.line("rain_eaves:0").learn].name>><</if>>)</span>\
+<</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+<<if setup.line("rain_eaves:0").learn and $traits.indexOf(setup.line("rain_eaves:0").learn) lt 0>><div class="learn">Learn <<print setup.data.traits[setup.line("rain_eaves:0").learn].name>>. <<print setup.data.traits[setup.line("rain_eaves:0").learn].summary>></div><</if>>
 </div>
 <div class="choice">\
 <<set _c1 to {qi:0, health:0, body:1, sense:0, alchemy:0, affinity:0, bonus:""}>>\
@@ -1203,7 +1288,8 @@ Rain pins the village indoors. The drip off the eaves keeps a count.
 <<link _label1>>\
 <<run setup.choose(_c1, "rain_eaves:1")>>\
 <<goto "Outcome">>\
-<</link>> <span class="hint">(<<print setup.preview(_c1)>><<if setup.line("rain_eaves:1").learn>> · learn <<print setup.data.traits[setup.line("rain_eaves:1").learn].name>><</if>>)</span>\
+<</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+<<if setup.line("rain_eaves:1").learn and $traits.indexOf(setup.line("rain_eaves:1").learn) lt 0>><div class="learn">Learn <<print setup.data.traits[setup.line("rain_eaves:1").learn].name>>. <<print setup.data.traits[setup.line("rain_eaves:1").learn].summary>></div><</if>>
 </div>
 <<if $perkId is "long_pulse">>
 <div class="choice">\
@@ -1213,6 +1299,7 @@ Rain pins the village indoors. The drip off the eaves keeps a count.
 <<run setup.choose(_c2, "rain_eaves:2")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+
 </div>
 <</if>>
 :: lullaby
@@ -1227,6 +1314,7 @@ Grandmother's song has a line she never finishes. Tonight she waits to see if yo
 <<run setup.choose(_c0, "lullaby:0")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+
 </div>
 <div class="choice">\
 <<set _c1 to {qi:0, health:1, body:0, sense:0, alchemy:0, affinity:0, bonus:""}>>\
@@ -1235,6 +1323,7 @@ Grandmother's song has a line she never finishes. Tonight she waits to see if yo
 <<run setup.choose(_c1, "lullaby:1")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+
 </div>
 <<if $perkId is "clear_mind">>
 <div class="choice">\
@@ -1244,6 +1333,7 @@ Grandmother's song has a line she never finishes. Tonight she waits to see if yo
 <<run setup.choose(_c2, "lullaby:2")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+
 </div>
 <</if>>
 :: mud_cakes
@@ -1257,7 +1347,8 @@ The ditch behind the bean rows is a kitchen, if nobody important is watching.
 <<link _label0>>\
 <<run setup.choose(_c0, "mud_cakes:0")>>\
 <<goto "Outcome">>\
-<</link>> <span class="hint">(<<print setup.preview(_c0)>><<if setup.line("mud_cakes:0").learn>> · learn <<print setup.data.traits[setup.line("mud_cakes:0").learn].name>><</if>>)</span>\
+<</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+<<if setup.line("mud_cakes:0").learn and $traits.indexOf(setup.line("mud_cakes:0").learn) lt 0>><div class="learn">Learn <<print setup.data.traits[setup.line("mud_cakes:0").learn].name>>. <<print setup.data.traits[setup.line("mud_cakes:0").learn].summary>></div><</if>>
 </div>
 <div class="choice">\
 <<set _c1 to {qi:0, health:0, body:2, sense:0, alchemy:0, affinity:-1, bonus:""}>>\
@@ -1266,6 +1357,7 @@ The ditch behind the bean rows is a kitchen, if nobody important is watching.
 <<run setup.choose(_c1, "mud_cakes:1")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+
 </div>
 <<if $perkId is "cauldron_sense">>
 <div class="choice">\
@@ -1275,6 +1367,7 @@ The ditch behind the bean rows is a kitchen, if nobody important is watching.
 <<run setup.choose(_c2, "mud_cakes:2")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+
 </div>
 <</if>>
 :: kite_string
@@ -1289,6 +1382,7 @@ A paper kite is caught in the scholar tree. The string runs down into your hands
 <<run setup.choose(_c0, "kite_string:0")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+
 </div>
 <div class="choice">\
 <<set _c1 to {qi:0, health:0, body:0, sense:2, alchemy:0, affinity:2, bonus:""}>>\
@@ -1297,6 +1391,7 @@ A paper kite is caught in the scholar tree. The string runs down into your hands
 <<run setup.choose(_c1, "kite_string:1")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+
 </div>
 <<if $perkId is "clear_mind">>
 <div class="choice">\
@@ -1306,6 +1401,7 @@ A paper kite is caught in the scholar tree. The string runs down into your hands
 <<run setup.choose(_c2, "kite_string:2")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+
 </div>
 <</if>>
 :: fireflies
@@ -1320,6 +1416,7 @@ The bean flowers are full of lights. Someone says they are spirits. Someone else
 <<run setup.choose(_c0, "fireflies:0")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+
 </div>
 <div class="choice">\
 <<set _c1 to {qi:0, health:0, body:1, sense:1, alchemy:0, affinity:0, bonus:""}>>\
@@ -1328,6 +1425,7 @@ The bean flowers are full of lights. Someone says they are spirits. Someone else
 <<run setup.choose(_c1, "fireflies:1")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+
 </div>
 <<if $perkId is "spirit_well">>
 <div class="choice">\
@@ -1336,7 +1434,8 @@ The bean flowers are full of lights. Someone says they are spirits. Someone else
 <<link _label2>>\
 <<run setup.choose(_c2, "fireflies:2")>>\
 <<goto "Outcome">>\
-<</link>> <span class="hint">(<<print setup.preview(_c2)>><<if setup.line("fireflies:2").learn>> · learn <<print setup.data.traits[setup.line("fireflies:2").learn].name>><</if>>)</span>\
+<</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+<<if setup.line("fireflies:2").learn and $traits.indexOf(setup.line("fireflies:2").learn) lt 0>><div class="learn">Learn <<print setup.data.traits[setup.line("fireflies:2").learn].name>>. <<print setup.data.traits[setup.line("fireflies:2").learn].summary>></div><</if>>
 </div>
 <</if>>
 :: threshing
@@ -1351,6 +1450,7 @@ The millet is down. Every child is a pair of hands, whether or not the hands are
 <<run setup.choose(_c0, "threshing:0")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+
 </div>
 <div class="choice">\
 <<set _c1 to {qi:0, health:0, body:1, sense:1, alchemy:0, affinity:0, bonus:""}>>\
@@ -1358,7 +1458,8 @@ The millet is down. Every child is a pair of hands, whether or not the hands are
 <<link _label1>>\
 <<run setup.choose(_c1, "threshing:1")>>\
 <<goto "Outcome">>\
-<</link>> <span class="hint">(<<print setup.preview(_c1)>><<if setup.line("threshing:1").learn>> · learn <<print setup.data.traits[setup.line("threshing:1").learn].name>><</if>>)</span>\
+<</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+<<if setup.line("threshing:1").learn and $traits.indexOf(setup.line("threshing:1").learn) lt 0>><div class="learn">Learn <<print setup.data.traits[setup.line("threshing:1").learn].name>>. <<print setup.data.traits[setup.line("threshing:1").learn].summary>></div><</if>>
 </div>
 <<if $perkId is "fate_thread">>
 <div class="choice">\
@@ -1368,6 +1469,7 @@ The millet is down. Every child is a pair of hands, whether or not the hands are
 <<run setup.choose(_c2, "threshing:2")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+
 </div>
 <</if>>
 :: ghost_lantern
@@ -1382,6 +1484,7 @@ A paper lantern walks the grave path with nobody holding it. The other children 
 <<run setup.choose(_c0, "ghost_lantern:0")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+
 </div>
 <div class="choice">\
 <<set _c1 to {qi:0, health:0, body:0, sense:1, alchemy:0, affinity:4, bonus:""}>>\
@@ -1390,6 +1493,7 @@ A paper lantern walks the grave path with nobody holding it. The other children 
 <<run setup.choose(_c1, "ghost_lantern:1")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+
 </div>
 <<if $traits.indexOf("keen_ear") gte 0>>
 <div class="choice">\
@@ -1399,6 +1503,7 @@ A paper lantern walks the grave path with nobody holding it. The other children 
 <<run setup.choose(_c2, "ghost_lantern:2")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+
 </div>
 <</if>>
 :: lost_shoe
@@ -1413,6 +1518,7 @@ You come home with one shoe. The other is a story you will have to tell.
 <<run setup.choose(_c0, "lost_shoe:0")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+
 </div>
 <div class="choice">\
 <<set _c1 to {qi:0, health:0, body:0, sense:1, alchemy:0, affinity:2, bonus:""}>>\
@@ -1421,6 +1527,7 @@ You come home with one shoe. The other is a story you will have to tell.
 <<run setup.choose(_c1, "lost_shoe:1")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+
 </div>
 <<if $traits.indexOf("sure_foot") gte 0>>
 <div class="choice">\
@@ -1430,6 +1537,7 @@ You come home with one shoe. The other is a story you will have to tell.
 <<run setup.choose(_c2, "lost_shoe:2")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+
 </div>
 <</if>>
 :: school_ink
@@ -1444,6 +1552,7 @@ The village teacher lets the loud children leave. He leaves the ink open.
 <<run setup.choose(_c0, "school_ink:0")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+
 </div>
 <div class="choice">\
 <<set _c1 to {qi:0, health:0, body:0, sense:1, alchemy:0, affinity:1, bonus:""}>>\
@@ -1452,6 +1561,7 @@ The village teacher lets the loud children leave. He leaves the ink open.
 <<run setup.choose(_c1, "school_ink:1")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+
 </div>
 <<if $perkId is "clear_mind">>
 <div class="choice">\
@@ -1461,6 +1571,7 @@ The village teacher lets the loud children leave. He leaves the ink open.
 <<run setup.choose(_c2, "school_ink:2")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+
 </div>
 <</if>>
 :: ox_cart
@@ -1475,6 +1586,7 @@ A cart loses a crate on the hill. The ox does not stop. The crate is still rolli
 <<run setup.choose(_c0, "ox_cart:0")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+
 </div>
 <div class="choice">\
 <<set _c1 to {qi:0, health:0, body:1, sense:1, alchemy:0, affinity:3, bonus:""}>>\
@@ -1483,6 +1595,7 @@ A cart loses a crate on the hill. The ox does not stop. The crate is still rolli
 <<run setup.choose(_c1, "ox_cart:1")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+
 </div>
 <<if $perkId is "bone_forging">>
 <div class="choice">\
@@ -1492,6 +1605,7 @@ A cart loses a crate on the hill. The ox does not stop. The crate is still rolli
 <<run setup.choose(_c2, "ox_cart:2")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+
 </div>
 <</if>>
 :: storm_cellar
@@ -1505,7 +1619,8 @@ Hail drives the village underground. Someone left a lamp and a crack in the door
 <<link _label0>>\
 <<run setup.choose(_c0, "storm_cellar:0")>>\
 <<goto "Outcome">>\
-<</link>> <span class="hint">(<<print setup.preview(_c0)>><<if setup.line("storm_cellar:0").learn>> · learn <<print setup.data.traits[setup.line("storm_cellar:0").learn].name>><</if>>)</span>\
+<</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+<<if setup.line("storm_cellar:0").learn and $traits.indexOf(setup.line("storm_cellar:0").learn) lt 0>><div class="learn">Learn <<print setup.data.traits[setup.line("storm_cellar:0").learn].name>>. <<print setup.data.traits[setup.line("storm_cellar:0").learn].summary>></div><</if>>
 </div>
 <div class="choice">\
 <<set _c1 to {qi:0, health:0, body:0, sense:2, alchemy:0, affinity:0, bonus:""}>>\
@@ -1514,6 +1629,7 @@ Hail drives the village underground. Someone left a lamp and a crack in the door
 <<run setup.choose(_c1, "storm_cellar:1")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+
 </div>
 <<if $traits.indexOf("steady_hands") gte 0>>
 <div class="choice">\
@@ -1523,6 +1639,7 @@ Hail drives the village underground. Someone left a lamp and a crack in the door
 <<run setup.choose(_c2, "storm_cellar:2")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+
 </div>
 <</if>>
 :: festival_drum
@@ -1537,6 +1654,7 @@ The year-gate festival needs hands on the drum. The militia drummer is late.
 <<run setup.choose(_c0, "festival_drum:0")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+
 </div>
 <<if $traits.indexOf("keen_ear") gte 0>>
 <div class="choice">\
@@ -1546,6 +1664,7 @@ The year-gate festival needs hands on the drum. The militia drummer is late.
 <<run setup.choose(_c1, "festival_drum:1")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+
 </div>
 <</if>>
 <<if $perkId is "bone_forging">>
@@ -1556,6 +1675,7 @@ The year-gate festival needs hands on the drum. The militia drummer is late.
 <<run setup.choose(_c2, "festival_drum:2")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+
 </div>
 <</if>>
 :: night_copy
@@ -1570,6 +1690,7 @@ Sleep is losing. $artName is not. The lamp smokes if you forget it.
 <<run setup.choose(_c0, "night_copy:0")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+
 </div>
 <div class="choice">\
 <<set _c1 to {qi:1, health:-1, body:1, sense:0, alchemy:0, affinity:0, bonus:""}>>\
@@ -1578,6 +1699,7 @@ Sleep is losing. $artName is not. The lamp smokes if you forget it.
 <<run setup.choose(_c1, "night_copy:1")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+
 </div>
 <<if $traits.indexOf("still_breath") gte 0>>
 <div class="choice">\
@@ -1587,6 +1709,7 @@ Sleep is losing. $artName is not. The lamp smokes if you forget it.
 <<run setup.choose(_c2, "night_copy:2")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+
 </div>
 <</if>>
 :: sparring_post
@@ -1601,6 +1724,7 @@ Behind the mill, someone has padded a post and told the youths it is a teacher.
 <<run setup.choose(_c0, "sparring_post:0")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+
 </div>
 <div class="choice">\
 <<set _c1 to {qi:0, health:0, body:1, sense:2, alchemy:0, affinity:0, bonus:""}>>\
@@ -1609,6 +1733,7 @@ Behind the mill, someone has padded a post and told the youths it is a teacher.
 <<run setup.choose(_c1, "sparring_post:1")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+
 </div>
 <div class="choice">\
 <<set _c2 to {qi:2, health:0, body:1, sense:0, alchemy:0, affinity:0, bonus:""}>>\
@@ -1617,6 +1742,7 @@ Behind the mill, someone has padded a post and told the youths it is a teacher.
 <<run setup.choose(_c2, "sparring_post:2")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+
 </div>
 :: herb_slope
 <div class="scene-title">The High Slope</div>
@@ -1630,6 +1756,7 @@ A bitter flower the physician wants grows where the goats will not walk.
 <<run setup.choose(_c0, "herb_slope:0")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+
 </div>
 <div class="choice">\
 <<set _c1 to {qi:0, health:0, body:0, sense:2, alchemy:0, affinity:2, bonus:""}>>\
@@ -1638,6 +1765,7 @@ A bitter flower the physician wants grows where the goats will not walk.
 <<run setup.choose(_c1, "herb_slope:1")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+
 </div>
 <<if $traits.indexOf("steady_hands") gte 0>>
 <div class="choice">\
@@ -1647,6 +1775,7 @@ A bitter flower the physician wants grows where the goats will not walk.
 <<run setup.choose(_c2, "herb_slope:2")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+
 </div>
 <</if>>
 :: bridge_market
@@ -1661,6 +1790,7 @@ A downriver trader spreads blades, thread, and rumors on the bridge planks.
 <<run setup.choose(_c0, "bridge_market:0")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+
 </div>
 <div class="choice">\
 <<set _c1 to {qi:0, health:0, body:1, sense:1, alchemy:0, affinity:2, bonus:""}>>\
@@ -1669,6 +1799,7 @@ A downriver trader spreads blades, thread, and rumors on the bridge planks.
 <<run setup.choose(_c1, "bridge_market:1")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+
 </div>
 <<if $traits.indexOf("steady_hands") gte 0>>
 <div class="choice">\
@@ -1678,6 +1809,7 @@ A downriver trader spreads blades, thread, and rumors on the bridge planks.
 <<run setup.choose(_c2, "bridge_market:2")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+
 </div>
 <</if>>
 :: ancestor_cough
@@ -1692,6 +1824,7 @@ Grandfather's cough fills the ancestral hall. The incense is not helping.
 <<run setup.choose(_c0, "ancestor_cough:0")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+
 </div>
 <div class="choice">\
 <<set _c1 to {qi:0, health:1, body:0, sense:0, alchemy:2, affinity:3, bonus:""}>>\
@@ -1700,6 +1833,7 @@ Grandfather's cough fills the ancestral hall. The incense is not helping.
 <<run setup.choose(_c1, "ancestor_cough:1")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+
 </div>
 <<if $perkId is "long_pulse">>
 <div class="choice">\
@@ -1709,6 +1843,7 @@ Grandfather's cough fills the ancestral hall. The incense is not helping.
 <<run setup.choose(_c2, "ancestor_cough:2")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+
 </div>
 <</if>>
 :: civilian_road
@@ -1723,6 +1858,7 @@ You stayed. The village pretends not to be relieved, and feeds you anyway.
 <<run setup.choose(_c0, "civilian_road:0")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+
 </div>
 <div class="choice">\
 <<set _c1 to {qi:0, health:0, body:0, sense:2, alchemy:0, affinity:4, bonus:""}>>\
@@ -1731,6 +1867,7 @@ You stayed. The village pretends not to be relieved, and feeds you anyway.
 <<run setup.choose(_c1, "civilian_road:1")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+
 </div>
 <div class="choice">\
 <<set _c2 to {qi:1, health:0, body:0, sense:1, alchemy:0, affinity:0, bonus:""}>>\
@@ -1739,6 +1876,7 @@ You stayed. The village pretends not to be relieved, and feeds you anyway.
 <<run setup.choose(_c2, "civilian_road:2")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+
 </div>
 :: merchant_road
 <div class="scene-title">The First Ledger</div>
@@ -1752,6 +1890,7 @@ The house gives you a route, a wrap of samples, and a warning about smiling too 
 <<run setup.choose(_c0, "merchant_road:0")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+
 </div>
 <div class="choice">\
 <<set _c1 to {qi:0, health:0, body:0, sense:2, alchemy:0, affinity:2, bonus:""}>>\
@@ -1760,6 +1899,7 @@ The house gives you a route, a wrap of samples, and a warning about smiling too 
 <<run setup.choose(_c1, "merchant_road:1")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+
 </div>
 <<if $traits.indexOf("keen_ear") gte 0>>
 <div class="choice">\
@@ -1769,6 +1909,7 @@ The house gives you a route, a wrap of samples, and a warning about smiling too 
 <<run setup.choose(_c2, "merchant_road:2")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+
 </div>
 <</if>>
 :: military_road
@@ -1783,6 +1924,7 @@ The wall is colder than it looked from the lane. Your name is on a slate now.
 <<run setup.choose(_c0, "military_road:0")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+
 </div>
 <div class="choice">\
 <<set _c1 to {qi:0, health:0, body:2, sense:0, alchemy:0, affinity:0, bonus:""}>>\
@@ -1791,6 +1933,7 @@ The wall is colder than it looked from the lane. Your name is on a slate now.
 <<run setup.choose(_c1, "military_road:1")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+
 </div>
 <<if $traits.indexOf("sure_foot") gte 0>>
 <div class="choice">\
@@ -1800,6 +1943,7 @@ The wall is colder than it looked from the lane. Your name is on a slate now.
 <<run setup.choose(_c2, "military_road:2")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+
 </div>
 <</if>>
 :: sect_road
@@ -1814,6 +1958,7 @@ The mountain takes your old shoes at the gate and issues you silence.
 <<run setup.choose(_c0, "sect_road:0")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+
 </div>
 <div class="choice">\
 <<set _c1 to {qi:1, health:0, body:1, sense:0, alchemy:0, affinity:0, bonus:""}>>\
@@ -1822,6 +1967,7 @@ The mountain takes your old shoes at the gate and issues you silence.
 <<run setup.choose(_c1, "sect_road:1")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+
 </div>
 <<if $traits.indexOf("still_breath") gte 0>>
 <div class="choice">\
@@ -1831,6 +1977,7 @@ The mountain takes your old shoes at the gate and issues you silence.
 <<run setup.choose(_c2, "sect_road:2")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+
 </div>
 <</if>>
 :: farewell
@@ -1845,6 +1992,7 @@ Twelve years fit in one bundle. The road past the gate is finally for you.
 <<run setup.choose(_c0, "farewell:0")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c0)>>)</span>\
+
 </div>
 <div class="choice">\
 <<set _c1 to {qi:2, health:0, body:0, sense:0, alchemy:0, affinity:2, bonus:""}>>\
@@ -1853,6 +2001,7 @@ Twelve years fit in one bundle. The road past the gate is finally for you.
 <<run setup.choose(_c1, "farewell:1")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c1)>>)</span>\
+
 </div>
 <<if $traits.indexOf("keen_ear") gte 0>>
 <div class="choice">\
@@ -1862,6 +2011,7 @@ Twelve years fit in one bundle. The road past the gate is finally for you.
 <<run setup.choose(_c2, "farewell:2")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c2)>>)</span>\
+
 </div>
 <</if>>
 <<if $traits.indexOf("sure_foot") gte 0>>
@@ -1872,5 +2022,6 @@ Twelve years fit in one bundle. The road past the gate is finally for you.
 <<run setup.choose(_c3, "farewell:3")>>\
 <<goto "Outcome">>\
 <</link>> <span class="hint">(<<print setup.preview(_c3)>>)</span>\
+
 </div>
 <</if>>

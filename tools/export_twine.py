@@ -297,6 +297,7 @@ def _javascript(data: dict) -> str:
 <<if $traits.length gt 0>>
 <div class="sheet-gap"></div>
 <div class="sheet-traits"><<print setup.traitLine()>></div>
+<div class="trait-menu"><<link "What they do">><<run setup.showTraits()>><</link>></div>
 <</if>>
 </div>
 
@@ -345,6 +346,21 @@ setup.traitLine = function () {{
 	return State.variables.traits.map(function (id) {{
 		return setup.data.traits[id].name;
 	}}).join(", ");
+}};
+
+setup.showTraits = function () {{
+	var owned = State.variables.traits;
+	Dialog.setup("Traits");
+	if (!owned.length) {{
+		Dialog.wiki("Nothing learned yet.");
+		Dialog.open();
+		return;
+	}}
+	Dialog.wiki(owned.map(function (id) {{
+		var trait = setup.data.traits[id];
+		return "''" + trait.name + "''\\n" + trait.summary;
+	}}).join("\\n\\n"));
+	Dialog.open();
 }};
 
 setup.esc = function (text) {{
@@ -629,6 +645,18 @@ body {
 	line-height: 1.4;
 	color: #f0d7a2;
 }
+#ui-bar #story-caption .trait-menu {
+	margin-top: 0.45em;
+}
+#ui-bar #story-caption .trait-menu a {
+	color: #f0d7a2;
+	font-size: 0.92rem;
+}
+.learn {
+	color: #6f6254;
+	font-size: 0.95rem;
+	margin-top: 0.2em;
+}
 .scene-title {
 	font-size: 1.35rem;
 	margin: 0 0 0.6em;
@@ -860,14 +888,20 @@ def _choice_block(index: int, choice: dict) -> str:
     key = json.dumps(choice["key"])
     learn = ""
     if choice["learn"]:
-        learn = f'<<if setup.line({key}).learn>> · learn <<print setup.data.traits[setup.line({key}).learn].name>><</if>>'
+        learn = (
+            f'<<if setup.line({key}).learn and $traits.indexOf(setup.line({key}).learn) lt 0>>'
+            f'<div class="learn">Learn <<print setup.data.traits[setup.line({key}).learn].name>>. '
+            f'<<print setup.data.traits[setup.line({key}).learn].summary>></div>'
+            f'<</if>>'
+        )
     block = f"""<div class="choice">\\
 <<set _c{index} to {raw}>>\\
 <<set _label{index} to setup.line({key}).label>>\\
 <<link _label{index}>>\\
 <<run setup.choose(_c{index}, {key})>>\\
 <<goto "Outcome">>\\
-<</link>> <span class="hint">(<<print setup.preview(_c{index})>>{learn})</span>\\
+<</link>> <span class="hint">(<<print setup.preview(_c{index})>>)</span>\\
+{learn}
 </div>"""
     cond = _condition(choice)
     if not cond:
